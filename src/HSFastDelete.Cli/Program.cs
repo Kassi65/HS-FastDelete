@@ -21,7 +21,7 @@ namespace HubeSoft.FastDelete.Cli
             CliOptions o = CliOptions.Parse(args);
             if (o.Help)
             {
-                Out($"{AppInfo.CliName} ({AppInfo.Name} {AppInfo.Version}) - {AppInfo.Description} ({AppInfo.Website})");
+                Out($"{AppInfo.CliName} ({AppInfo.Name} {AppInfo.Version}) - {AppInfo.Description} ({AppInfo.ProjectPage})");
                 Out("");
                 Console.Out.Write(Plain(CliOptions.Usage));
                 return ExitOk;

@@ -139,3 +139,4 @@ powershell -File tools\Benchmark.ps1          # eigene Zeitmessung gegen den Exp
 ## Lizenz
 
 HS-FastDelete steht unter der [MIT-Lizenz](LICENSE.txt) – © 2026 [HubeSoft](https://hubesoft.de).
+Programmseite: [hubesoft.de/projekte/hs-fastdelete](https://hubesoft.de/projekte/hs-fastdelete/)

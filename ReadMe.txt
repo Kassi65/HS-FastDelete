@@ -130,7 +130,8 @@ Lizenz
 ------
 HS-FastDelete: MIT-Lizenz, Copyright (c) 2026 HubeSoft (siehe LICENSE.txt).
 
-Webseite: https://hubesoft.de
+Programmseite: https://hubesoft.de/projekte/hs-fastdelete/
+Beschreibung:  https://github.com/Kassi65/HS-FastDelete#readme
 
 Versionen
 ---------

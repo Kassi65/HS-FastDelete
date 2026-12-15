@@ -53,8 +53,9 @@ namespace HubeSoft.FastDelete
         private readonly ToolStripMenuItem mnuExplorer = new ToolStripMenuItem("Im &Explorer-Kontextmenü eintragen");
         private readonly ToolStripMenuItem mnuTask = new ToolStripMenuItem("Aufruf für die &Aufgabenplanung kopieren");
         private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem("&Hilfe");
-        private readonly ToolStripMenuItem mnuCli = new ToolStripMenuItem("&Befehlszeile und Automatisierung …");
-        private readonly ToolStripMenuItem mnuWebsite = new ToolStripMenuItem("HubeSoft im &Web (hubesoft.de)");
+        private readonly ToolStripMenuItem mnuCli = new ToolStripMenuItem("Befehls&zeile und Automatisierung …");
+        private readonly ToolStripMenuItem mnuWebsite = new ToolStripMenuItem("&Programmseite auf hubesoft.de");
+        private readonly ToolStripMenuItem mnuReadme = new ToolStripMenuItem("Programmbeschreibung auf &GitHub (README)");
         private readonly ToolStripMenuItem mnuAbout = new ToolStripMenuItem("Ü&ber " + AppInfo.Name + " …");
 
         // Kopf und Karten
@@ -153,7 +154,7 @@ namespace HubeSoft.FastDelete
                 mnuLogFolder, new ToolStripSeparator(), mnuExit
             });
             mnuExtras.DropDownItems.AddRange(new ToolStripItem[] { mnuConfirm, mnuReadOnly, new ToolStripSeparator(), mnuExplorer, mnuTask });
-            mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCli, new ToolStripSeparator(), mnuWebsite, new ToolStripSeparator(), mnuAbout });
+            mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCli, new ToolStripSeparator(), mnuWebsite, mnuReadme, new ToolStripSeparator(), mnuAbout });
             menu.Items.AddRange(new ToolStripItem[] { mnuFile, CreateThemeMenu(), mnuExtras, mnuHelp });
             menu.Font = Font;
             menu.Padding = new Padding(S(8), S(2), 0, S(2));
@@ -405,7 +406,8 @@ namespace HubeSoft.FastDelete
             mnuCli.Click += (s, e) => MessageBox.Show(this, CliOptions.Usage + "\r\nIm Fenster ausführen und danach schließen:\r\n" +
                 "  HS-FastDelete.exe <Vorgabe.fdel> /auto\r\n", $"{AppInfo.CliName}.exe – Befehlszeile und Automatisierung",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
-            mnuWebsite.Click += (s, e) => OpenWebsite();
+            mnuWebsite.Click += (s, e) => OpenUrl(AppInfo.ProjectPage);
+            mnuReadme.Click += (s, e) => OpenUrl(AppInfo.ReadmeUrl);
             mnuAbout.Click += (s, e) => ShowAbout();
 
             btnStart.Click += (s, e) => StartOrCancel();
@@ -930,19 +932,20 @@ namespace HubeSoft.FastDelete
                 $"{AppInfo.Description}\n\n" +
                 $"{AppInfo.Copyright}\n" +
                 "Lizenztext: siehe LICENSE.txt.\n\n" +
-                $"Webseite: {AppInfo.Website}\n\n" +
-                "Webseite jetzt im Browser öffnen?";
+                $"Programmseite: {AppInfo.ProjectPage}\n" +
+                $"Beschreibung: {AppInfo.ReadmeUrl}\n\n" +
+                "Programmseite jetzt im Browser öffnen?";
             if (MessageBox.Show(this, text, "Über " + AppInfo.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information,
                     MessageBoxDefaultButton.Button2) == DialogResult.Yes)
-                OpenWebsite();
+                OpenUrl(AppInfo.ProjectPage);
         }
 
-        private void OpenWebsite()
+        private void OpenUrl(string url)
         {
-            try { Process.Start(AppInfo.Website); }
+            try { Process.Start(url); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Der Browser kann nicht geöffnet werden:\n{ex.Message}\n\nAdresse: {AppInfo.Website}",
+                MessageBox.Show(this, $"Der Browser kann nicht geöffnet werden:\n{ex.Message}\n\nAdresse: {url}",
                     AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

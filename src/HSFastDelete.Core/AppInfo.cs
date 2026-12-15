@@ -16,6 +16,12 @@ namespace HubeSoft.FastDelete
         /// <summary>Webseite des Herstellers (auch im Installer als AppPublisherURL eingetragen).</summary>
         public const string Website = "https://hubesoft.de";
 
+        /// <summary>Programmseite auf hubesoft.de (Menü Hilfe, Über-Dialog, Befehlszeile).</summary>
+        public const string ProjectPage = "https://hubesoft.de/projekte/hs-fastdelete/";
+
+        /// <summary>Programmbeschreibung (README) im öffentlichen GitHub-Repository.</summary>
+        public const string ReadmeUrl = "https://github.com/Kassi65/HS-FastDelete#readme";
+
         private static readonly Assembly Self = typeof(AppInfo).Assembly;
 
         public static string Version =>

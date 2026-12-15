@@ -18,7 +18,7 @@
     <Authors>HubeSoft</Authors>
     <Copyright>Copyright © 2026 HubeSoft – MIT-Lizenz</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://hubesoft.de</PackageProjectUrl>
+    <PackageProjectUrl>https://hubesoft.de/projekte/hs-fastdelete/</PackageProjectUrl>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
