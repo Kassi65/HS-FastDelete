@@ -16,7 +16,7 @@ HS-FastDelete (kurz **HS-fDel**) löscht große Ordner mit vielen Dateien um ein
 - **Befehlszeile** `HS-fDel.exe` für Skripte, mit Exitcodes und Strg+C zum Abbrechen.
 - **Vorgaben** (`*.fdel`): Pfade (auch mit Platzhaltern wie `*.tmp`) und Optionen speichern, wiederholt ausführen und per Windows-Aufgabenplanung automatisieren. Die zuletzt verwendete Vorgabe erscheint beim nächsten Start wieder.
 - **Protokoll** nach jedem Löschvorgang: Einträge, Ergebnis, Start, Ende und Dauer, alle Fehler.
-- **Sicher:** Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht – ihr Ziel bleibt unberührt. Laufwerke, Windows-, Programm- und Benutzerordner sind geschützt. Vor dem endgültigen Löschen fragt das Programm immer nach.
+- **Sicher:** Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht – ihr Ziel bleibt unberührt. Laufwerke, Windows-, Programm- und Benutzerordner sind geschützt. Vor dem endgültigen Löschen fragt das Programm nach. Wer das nicht möchte, schaltet die Rückfrage unter *Extras → Vor dem endgültigen Löschen nachfragen* ab; die Wahl wird gemerkt. Ist der Papierkorb gewählt und liegen Elemente auf einem Netzlaufwerk, wird trotzdem immer gefragt.
 - Helle und dunkle Darstellung (folgt standardmäßig Windows), Windows-Kontrastdesigns
 - Barrierearm: Mindestkontrast nach WCAG 2.1 AA, Schrift folgt der Windows-Textgröße, vollständig per Tastatur bedienbar, Statusmeldungen für Screenreader
 - 64-Bit-Programm, keine Installation von Laufzeitumgebungen nötig

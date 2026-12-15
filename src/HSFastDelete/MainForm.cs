@@ -48,6 +48,7 @@ namespace HubeSoft.FastDelete
         private readonly ToolStripMenuItem mnuLogFolder = new ToolStripMenuItem("&Protokollordner öffnen");
         private readonly ToolStripMenuItem mnuExit = new ToolStripMenuItem("&Beenden");
         private readonly ToolStripMenuItem mnuExtras = new ToolStripMenuItem("E&xtras");
+        private readonly ToolStripMenuItem mnuConfirm = new ToolStripMenuItem("Vor dem endgültigen Löschen &nachfragen") { CheckOnClick = true };
         private readonly ToolStripMenuItem mnuExplorer = new ToolStripMenuItem("Im &Explorer-Kontextmenü eintragen");
         private readonly ToolStripMenuItem mnuTask = new ToolStripMenuItem("Aufruf für die &Aufgabenplanung kopieren");
         private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem("&Hilfe");
@@ -146,7 +147,7 @@ namespace HubeSoft.FastDelete
                 mnuAddFiles, mnuAddFolders, mnuClear, new ToolStripSeparator(),
                 mnuLogFolder, new ToolStripSeparator(), mnuExit
             });
-            mnuExtras.DropDownItems.AddRange(new ToolStripItem[] { mnuExplorer, mnuTask });
+            mnuExtras.DropDownItems.AddRange(new ToolStripItem[] { mnuConfirm, new ToolStripSeparator(), mnuExplorer, mnuTask });
             mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCli, new ToolStripSeparator(), mnuWebsite, new ToolStripSeparator(), mnuAbout });
             menu.Items.AddRange(new ToolStripItem[] { mnuFile, CreateThemeMenu(), mnuExtras, mnuHelp });
             menu.Font = Font;
@@ -372,6 +373,15 @@ namespace HubeSoft.FastDelete
             };
             mnuExit.Click += (s, e) => Close();
             mnuExtras.DropDownOpening += (s, e) => mnuExplorer.Checked = ExplorerIntegration.IsInstalled();
+            mnuConfirm.Checked = Settings.LoadConfirmPermanent();
+            mnuConfirm.CheckedChanged += (s, e) =>
+            {
+                Settings.SaveConfirmPermanent(mnuConfirm.Checked);
+                UpdateUi();
+                SetStatus(lblStatus, mnuConfirm.Checked
+                    ? "Vor dem endgültigen Löschen wird wieder nachgefragt."
+                    : "Endgültiges Löschen startet ab jetzt ohne Rückfrage.", announce: true);
+            };
             mnuExplorer.Click += (s, e) => ToggleExplorer();
             mnuTask.Click += (s, e) => CopyTaskCommand();
             mnuCli.Click += (s, e) => MessageBox.Show(this, CliOptions.Usage + "\r\nIm Fenster ausführen und danach schließen:\r\n" +
@@ -686,7 +696,9 @@ namespace HubeSoft.FastDelete
 
             int noBin = Entries.Count(e => !e.CanRecycle);
             lblModeHint.Text = noBin == 0
-                ? (rbRecycle.Checked ? "lässt sich im Papierkorb wiederherstellen" : "lässt sich nicht rückgängig machen")
+                ? (rbRecycle.Checked ? "lässt sich im Papierkorb wiederherstellen"
+                   : mnuConfirm.Checked ? "lässt sich nicht rückgängig machen"
+                   : "lässt sich nicht rückgängig machen – ohne Rückfrage (Extras)")
                 : rbRecycle.Checked ? $"{noBin} {(noBin == 1 ? "Element liegt" : "Elemente liegen")} auf einem Netzlaufwerk oder Wechseldatenträger: nur endgültig möglich"
                 : "Netzlaufwerke und Wechseldatenträger haben keinen Papierkorb";
             lblModeHint.ForeColor = noBin > 0 && rbRecycle.Checked ? Palette.StatusColor(StatusKind.Canceled) : Palette.SubtleText;
@@ -718,12 +730,15 @@ namespace HubeSoft.FastDelete
             if (items.Count == 0) { if (auto) Close(); return; }
 
             DeleteMode mode = rbPermanent.Checked ? DeleteMode.Endgueltig : DeleteMode.Papierkorb;
-            // Sicherheitsabfrage (nicht bei automatischen Läufen – die Vorgabe wurde bewusst gespeichert)
+            // Sicherheitsabfrage (nicht bei automatischen Läufen – die Vorgabe wurde bewusst gespeichert).
+            // Abschaltbar unter Extras – aber nur für bewusst gewähltes „Endgültig“: Wer den Papierkorb
+            // gewählt hat, wird immer gefragt, bevor Netzpfade/Wechseldatenträger endgültig gelöscht werden.
             List<ListViewItem> permanent = mode == DeleteMode.Endgueltig ? items : items.Where(i => !((Entry)i.Tag).CanRecycle).ToList();
             bool permanentWithoutBin = false;
             if (!auto && permanent.Count > 0)
             {
-                if (!ConfirmPermanent(permanent, mode == DeleteMode.Papierkorb)) return;
+                bool recycleWanted = mode == DeleteMode.Papierkorb;
+                if ((recycleWanted || mnuConfirm.Checked) && !ConfirmPermanent(permanent, recycleWanted)) return;
                 permanentWithoutBin = true;
             }
             // geänderte, bereits gespeicherte Vorgabe vor dem Lauf sichern (wie bei HS-Backup)
@@ -830,6 +845,7 @@ namespace HubeSoft.FastDelete
             foreach (ListViewItem i in items.Take(8)) sb.Append("    ").Append(((Entry)i.Tag).Path).Append('\n');
             if (items.Count > 8) sb.Append($"    … und {items.Count - 8} weitere\n");
             sb.Append("\nDas lässt sich nicht rückgängig machen.");
+            if (!recycleWanted) sb.Append("\n\n(Diese Rückfrage lässt sich unter Extras abschalten.)");
             return MessageBox.Show(this, sb.ToString(), AppInfo.Name + " – endgültig löschen", MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }

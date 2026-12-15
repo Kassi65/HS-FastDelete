@@ -32,8 +32,11 @@ Bedienung
 1. Dateien und Ordner in das Fenster ziehen oder über "Dateien hinzufügen"
    bzw. "Ordner hinzufügen" auswählen.
 2. Löschart wählen: "In den Papierkorb" (Standard) oder "Endgültig löschen".
-3. "Löschen" klicken. Vor dem endgültigen Löschen fragt das Programm immer
-   nach. "Abbrechen" stoppt sofort; bereits Gelöschtes bleibt gelöscht.
+3. "Löschen" klicken. Vor dem endgültigen Löschen fragt das Programm nach.
+   Die Rückfrage lässt sich unter Extras > "Vor dem endgültigen Löschen
+   nachfragen" abschalten (wird gemerkt). Nur wenn "In den Papierkorb"
+   gewählt ist und Elemente auf einem Netzlaufwerk liegen, wird immer
+   gefragt. "Abbrechen" stoppt sofort; bereits Gelöschtes bleibt gelöscht.
 4. "Protokoll anzeigen" öffnet das Protokoll des Löschvorgangs.
 
 Vorgaben (*.fdel) für wiederkehrende Löschvorgänge:

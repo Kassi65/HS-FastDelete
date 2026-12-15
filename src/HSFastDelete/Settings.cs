@@ -36,6 +36,13 @@ namespace HubeSoft.FastDelete
 
         public static void SaveParallel(int n) => Set(ParallelKey, n.ToString());
 
+        private const string ConfirmKey = "Rueckfrage";
+
+        /// <summary>Vor dem endgültigen Löschen nachfragen (Standard: ja).</summary>
+        public static bool LoadConfirmPermanent() => Get(ConfirmKey) != "0";
+
+        public static void SaveConfirmPermanent(bool ask) => Set(ConfirmKey, ask ? "1" : "0");
+
         private const string LastJobKey = "LetzteVorgabe";
 
         /// <summary>Zuletzt geöffnete bzw. gespeicherte Vorgabe, sofern sie noch existiert.</summary>
