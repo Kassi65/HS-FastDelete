@@ -63,6 +63,43 @@ namespace HubeSoft.Design
         protected Font FontOf(float deltaPoints, FontStyle style = FontStyle.Regular) =>
             new Font(Font.FontFamily, Font.SizeInPoints + deltaPoints, style);
 
+        // ------------------------------------------------------------------ Fenstergröße
+
+        /// <summary>
+        /// Begrenzt Mindest- und Startgröße auf den Arbeitsbereich des Bildschirms. Die Maße entstehen
+        /// über <see cref="S"/> aus Schrift und DPI; bei großer Textgröße auf einem kleinen Bildschirm
+        /// (z. B. 1920×1080 mit 150 % Skalierung und 150 % Textgröße) wären sie sonst größer als der
+        /// Bildschirm und das Fenster ragte unbedienbar über den Rand.
+        /// </summary>
+        protected override void OnLoad(EventArgs e)
+        {
+            // CenterScreen zentriert auf dem Bildschirm mit dem Mauszeiger – denselben hier verwenden
+            Screen screen = StartPosition == FormStartPosition.CenterScreen
+                ? Screen.FromPoint(MousePosition)
+                : Screen.FromRectangle(Bounds);
+            FitToScreen(screen.WorkingArea, moveInside: StartPosition != FormStartPosition.CenterScreen);
+            base.OnLoad(e);   // zentriert danach mit der begrenzten Größe
+        }
+
+        protected override void OnDpiChanged(DpiChangedEventArgs e)
+        {
+            base.OnDpiChanged(e);
+            FitToScreen(Screen.FromRectangle(e.SuggestedRectangle).WorkingArea, moveInside: true);
+        }
+
+        private void FitToScreen(Rectangle area, bool moveInside)
+        {
+            Size min = MinimumSize;
+            if (min.Width > area.Width || min.Height > area.Height)
+                MinimumSize = new Size(Math.Min(min.Width, area.Width), Math.Min(min.Height, area.Height));
+            if (Width > area.Width || Height > area.Height)
+                Size = new Size(Math.Min(Width, area.Width), Math.Min(Height, area.Height));
+            if (moveInside && WindowState == FormWindowState.Normal && !area.Contains(Bounds))
+                Location = new Point(
+                    Math.Max(area.Left, Math.Min(Left, area.Right - Width)),
+                    Math.Max(area.Top, Math.Min(Top, area.Bottom - Height)));
+        }
+
         // ------------------------------------------------------------------ Darstellung
 
         protected override void OnHandleCreated(EventArgs e)
