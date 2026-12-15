@@ -1,0 +1,236 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+
+namespace HubeSoft.FastDelete
+{
+    /// <summary>Ergebnisart je Eintrag (passt zu den Statusfarben der Oberfläche).</summary>
+    public enum EntryStatus { Erledigt, Uebersprungen, Fehler, Abgebrochen }
+
+    /// <summary>Ergebnis eines Eintrags, so wie er im Fenster bzw. in der Vorgabe steht (ggf. mit Platzhaltern).</summary>
+    public sealed class EntryResult
+    {
+        public EntryResult(string entry) { Entry = entry; }
+        public string Entry { get; }
+        public EntryStatus Status { get; set; }
+        public string Text { get; set; }
+        /// <summary>Tatsächlich bearbeitete Pfade (nach dem Auflösen der Platzhalter).</summary>
+        public List<string> Paths { get; } = new List<string>();
+    }
+
+    public sealed class RunOptions
+    {
+        public DeleteMode Mode { get; set; } = DeleteMode.Papierkorb;
+        public int Parallel { get; set; }
+        /// <summary>Fenster für Rückfragen von Windows beim Papierkorb (0 = keins).</summary>
+        public IntPtr Owner { get; set; }
+        /// <summary>Elemente ohne Papierkorb (Netz, Wechseldatenträger) endgültig löschen – nur nach Rückfrage setzen.</summary>
+        public bool PermanentWithoutBin { get; set; }
+        public DeleteMethod Method { get; set; } = DeleteMethod.NtRelativ;
+        public int BatchSize { get; set; } = 1024;
+    }
+
+    /// <summary>Zwischenstand eines Laufs (Papierkorb- und Löschphase zusammengefasst).</summary>
+    public sealed class RunProgress
+    {
+        public bool Recycling { get; internal set; }
+        public long Files { get; internal set; }
+        public long Folders { get; internal set; }
+        public long Bytes { get; internal set; }
+        public long Errors { get; internal set; }
+        public long Found { get; internal set; }
+        public long Done => Files + Folders;
+        public int ItemsDone { get; internal set; }
+        public int ItemsTotal { get; internal set; }
+        public string Current { get; internal set; }
+        public TimeSpan Elapsed { get; internal set; }
+    }
+
+    public sealed class RunResult
+    {
+        public List<EntryResult> Entries { get; } = new List<EntryResult>();
+        public DeleteMode Mode { get; set; }
+        public long Files { get; set; }
+        public long Folders { get; set; }
+        public long Bytes { get; set; }
+        /// <summary>In den Papierkorb verschobene Elemente.</summary>
+        public long Recycled { get; set; }
+        /// <summary>Endgültig gelöschte Elemente (Wurzeln), auch wenn die Löschart „Papierkorb“ war.</summary>
+        public bool AnyPermanent { get; set; }
+        public int Threads { get; set; }
+        public List<DeleteError> Errors { get; } = new List<DeleteError>();
+        public long ErrorCount { get; set; }
+        public bool Canceled { get; set; }
+        public DateTime Start { get; set; }
+        public DateTime End { get; set; }
+        public TimeSpan Elapsed => End - Start;
+
+        /// <summary>0 = fehlerfrei (Übersprungenes zählt nicht), 1 = mit Fehlern, 2 = abgebrochen.</summary>
+        public int ExitCode => Canceled ? 2 : (ErrorCount > 0 || Entries.Any(e => e.Status == EntryStatus.Fehler)) ? 1 : 0;
+
+        public string Summary()
+        {
+            var parts = new List<string>();
+            if (Recycled > 0) parts.Add($"{Format.N(Recycled)} {(Recycled == 1 ? "Element" : "Elemente")} in den Papierkorb verschoben");
+            if (AnyPermanent)
+                parts.Add($"{Format.N(Files)} {(Files == 1 ? "Datei" : "Dateien")} und {Format.N(Folders)} Ordner endgültig gelöscht ({Format.Bytes(Bytes)})");
+            int skipped = Entries.Count(e => e.Status == EntryStatus.Uebersprungen);
+            if (skipped > 0) parts.Add($"{skipped} {(skipped == 1 ? "Eintrag" : "Einträge")} nicht vorhanden");
+            long errors = Math.Max(ErrorCount, Entries.Count(e => e.Status == EntryStatus.Fehler));
+            if (errors > 0) parts.Add($"{Format.N(errors)} Fehler");
+            string text = (parts.Count > 0 ? string.Join(", ", parts) : "Nichts gelöscht") + $" in {Format.Duration(Elapsed)}.";
+            return Canceled ? "Abgebrochen. " + text : text;
+        }
+    }
+
+    /// <summary>
+    /// Führt einen Löschlauf über Einträge aus (Oberfläche, Befehlszeile, Vorgaben): Platzhalter auflösen,
+    /// nicht Vorhandenes überspringen, Geschütztes ablehnen, verschachtelte Pfade zusammenfassen,
+    /// aufteilen in Papierkorb und endgültig, Ergebnisse je Eintrag zurückmelden.
+    /// </summary>
+    public static class JobRunner
+    {
+        public static RunResult Run(IReadOnlyList<string> entries, RunOptions o, IProgress<RunProgress> progress, CancellationToken cancel)
+        {
+            var result = new RunResult { Mode = o.Mode, Start = DateTime.Now };
+            var owners = new Dictionary<string, EntryResult>(StringComparer.OrdinalIgnoreCase);   // Pfad → Eintrag
+
+            // 1. Einträge auflösen und prüfen
+            foreach (string entry in entries)
+            {
+                var er = new EntryResult(entry);
+                result.Entries.Add(er);
+                List<string> expanded;
+                try { expanded = PathRules.ExpandWildcards(entry).Select(PathRules.Normalize).ToList(); }
+                catch (Exception ex) when (ex is ArgumentException || ex is System.IO.IOException || ex is UnauthorizedAccessException
+                                           || ex is NotSupportedException || ex is System.Security.SecurityException)
+                {
+                    Fail(er, ex.Message.Trim());
+                    continue;
+                }
+                var existing = expanded.Where(PathRules.Exists).ToList();
+                if (existing.Count == 0) { er.Status = EntryStatus.Uebersprungen; er.Text = "nicht vorhanden"; continue; }
+                foreach (string p in existing)
+                {
+                    string reason = PathRules.ProtectedReason(p);
+                    if (reason != null) { Fail(er, "geschützt: " + reason); continue; }
+                    if (!owners.ContainsKey(p)) { owners[p] = er; er.Paths.Add(p); }
+                }
+            }
+
+            // 2. Verschachtelte Pfade: liegt ein Pfad in einem anderen, genügt der äußere
+            List<string> all = owners.Keys.ToList();
+            var covered = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (string p in all)
+            {
+                string outer = all.FirstOrDefault(q => !q.Equals(p, StringComparison.OrdinalIgnoreCase)
+                    && p.StartsWith(q.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
+                if (outer != null) covered[p] = outer;
+            }
+            List<string> roots = all.Where(p => !covered.ContainsKey(p)).ToList();
+
+            // 3. Aufteilen
+            var recycle = new List<string>();
+            var permanent = new List<string>();
+            foreach (string p in roots)
+            {
+                if (o.Mode == DeleteMode.Endgueltig) permanent.Add(p);
+                else if (PathRules.CanRecycle(p)) recycle.Add(p);
+                else if (o.PermanentWithoutBin) permanent.Add(p);
+                else Fail(owners[p], "kein Papierkorb auf Netzlaufwerken und Wechseldatenträgern – Löschart „endgültig“ wählen");
+            }
+
+            // 4. Ausführen
+            var itemResults = new Dictionary<string, ItemResult>(StringComparer.OrdinalIgnoreCase);
+            var recycledPaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            DateTime t0 = DateTime.Now;
+            if (recycle.Count > 0 && !cancel.IsCancellationRequested)
+            {
+                var p = progress == null ? null : new Relay<RecycleProgress>(x => progress.Report(new RunProgress
+                {
+                    Recycling = true, ItemsDone = x.ItemsDone, ItemsTotal = x.ItemsTotal, Current = x.Current, Elapsed = DateTime.Now - t0
+                }));
+                DeleteResult r = RecycleBin.Run(recycle, o.Parallel, o.Owner, p, cancel);
+                Take(result, r, itemResults);
+                foreach (ItemResult i in r.Items) if (i.Deleted) { result.Recycled++; recycledPaths.Add(i.Path); }
+            }
+            if (permanent.Count > 0 && !cancel.IsCancellationRequested)
+            {
+                var p = progress == null ? null : new Relay<DeleteProgress>(x => progress.Report(new RunProgress
+                {
+                    Files = x.Files, Folders = x.Folders, Bytes = x.Bytes, Errors = x.Errors, Found = x.Found,
+                    ItemsDone = x.ItemsDone, ItemsTotal = x.ItemsTotal, Current = x.Current, Elapsed = x.Elapsed
+                }));
+                var options = new DeleteOptions { Parallel = o.Parallel, Method = o.Method, BatchSize = o.BatchSize };
+                DeleteResult r = DeleteEngine.Run(permanent, options, p, cancel);
+                Take(result, r, itemResults);
+                result.Files = r.Files;
+                result.Folders = r.Folders;
+                result.Bytes = r.Bytes;
+                result.Threads = r.Threads;
+                result.AnyPermanent = true;
+            }
+            result.Canceled = cancel.IsCancellationRequested;
+
+            // 5. Ergebnis je Eintrag
+            foreach (EntryResult er in result.Entries)
+            {
+                if (er.Status == EntryStatus.Uebersprungen || er.Paths.Count == 0) { if (er.Text == null) Fail(er, "nichts gelöscht"); continue; }
+                int ok = 0, bin = 0;
+                string error = null;
+                bool canceled = false;
+                foreach (string p in er.Paths)
+                {
+                    string root = covered.TryGetValue(p, out string outer) ? outer : p;
+                    if (itemResults.TryGetValue(root, out ItemResult ir))
+                    {
+                        if (ir.Deleted) { ok++; if (recycledPaths.Contains(root)) bin++; }
+                        else if (ir.Error == "abgebrochen") canceled = true;
+                        else error = error ?? ir.Error;
+                    }
+                    else if (result.Canceled) canceled = true;
+                    else if (er.Status != EntryStatus.Fehler) error = error ?? "nicht bearbeitet";
+                }
+                if (er.Status == EntryStatus.Fehler && ok == 0) continue;   // z. B. kein Papierkorb, geschützt
+                if (error != null) Fail(er, error);
+                else if (canceled) { er.Status = EntryStatus.Abgebrochen; er.Text = "abgebrochen"; }
+                else
+                {
+                    er.Status = EntryStatus.Erledigt;
+                    string what = bin == ok ? "in den Papierkorb" : bin == 0 ? "endgültig gelöscht" : "gelöscht (teils Papierkorb)";
+                    er.Text = ok == 1 ? what : $"{ok} Elemente {what}";
+                }
+            }
+            result.End = DateTime.Now;
+            return result;
+        }
+
+        private static void Fail(EntryResult er, string text)
+        {
+            if (er.Status == EntryStatus.Fehler && er.Text != null) return;   // erster Fehler bleibt stehen
+            er.Status = EntryStatus.Fehler;
+            er.Text = text;
+        }
+
+        private static void Take(RunResult total, DeleteResult r, Dictionary<string, ItemResult> items)
+        {
+            total.Errors.AddRange(r.Errors);
+            total.ErrorCount += r.ErrorCount;
+            foreach (ItemResult i in r.Items)
+            {
+                string key;
+                try { key = PathRules.Normalize(i.Path); } catch { key = i.Path; }
+                items[key] = i;
+            }
+        }
+
+        /// <summary>Leitet Fortschritt synchron weiter (der Empfänger entscheidet über den Thread).</summary>
+        private sealed class Relay<T> : IProgress<T>
+        {
+            private readonly Action<T> action;
+            public Relay(Action<T> action) { this.action = action; }
+            public void Report(T value) => action(value);
+        }
+    }
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Löschlogik, Papierkorb, Befehlszeile und Explorer-Anbindung – gemeinsam für Oberfläche und Befehlszeile -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>HSFastDelete.Core</AssemblyName>
+    <AssemblyTitle>HS-FastDelete – Löschlogik</AssemblyTitle>
+    <Description>Gemeinsame Löschlogik von HS-FastDelete.</Description>
+    <!-- Zeiger für die NT-Aufrufe (UNICODE_STRING, Verzeichnispuffer) ohne Umkopieren -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="HSFastDelete.Tests" />
+  </ItemGroup>
+
+</Project>

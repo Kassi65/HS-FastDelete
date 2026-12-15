@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Oberfläche; gemeinsame Angaben (Version, Hersteller, Lizenz) stehen in ..\Directory.Build.props -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>HS-FastDelete</AssemblyName>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>HS-FastDelete</AssemblyTitle>
+    <Description>Dateien und Ordner blitzschnell löschen – endgültig oder in den Papierkorb</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Microsoft.CSharp" />
+    <ProjectReference Include="..\HSFastDelete.Core\HSFastDelete.Core.csproj" />
+    <!-- Programmsymbol zusätzlich als Ressource: für Kopfbereich und Fenster in passender Größe -->
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+  </ItemGroup>
+
+  <!-- Lizenz und ReadMe neben die exe kopieren -->
+  <ItemGroup>
+    <None Include="..\..\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\ReadMe.txt" Link="ReadMe.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

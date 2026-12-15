@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Befehlszeilenprogramm ohne Fenster; gemeinsame Angaben stehen in ..\Directory.Build.props -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>HS-fDel</AssemblyName>
+    <ApplicationIcon>..\HSFastDelete\app.ico</ApplicationIcon>
+    <ApplicationManifest>..\HSFastDelete\app.manifest</ApplicationManifest>
+    <AssemblyTitle>HS-FastDelete – Befehlszeile</AssemblyTitle>
+    <Description>Löscht Dateien und Ordner per Befehlszeile – endgültig oder in den Papierkorb.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HSFastDelete.Core\HSFastDelete.Core.csproj" />
+  </ItemGroup>
+
+</Project>

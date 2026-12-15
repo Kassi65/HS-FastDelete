@@ -1,0 +1,16 @@
+# Build-Ausgaben
+bin/
+obj/
+dist/
+TestResults/
+
+# Nur lokal (z. B. Altbestände, Kundendaten)
+/_lokal/
+
+# Editor/IDE
+.vs/
+*.user
+.vscode/
+
+# Lokale Claude-Code-Einstellungen
+.claude/settings.local.json

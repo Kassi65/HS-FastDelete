@@ -1,0 +1,11 @@
+# Windows-Projekt: diese Dateien immer mit CRLF auschecken (ReadMe/LICENSE werden so ausgeliefert,
+# .ps1 mit BOM + CRLF für Windows PowerShell 5.1)
+*.txt   text eol=crlf
+*.ps1   text eol=crlf
+*.iss   text eol=crlf
+*.cs    text eol=crlf
+*.csproj text eol=crlf
+*.manifest text eol=crlf
+*.md    text eol=crlf
+*.ico   binary
+*.png   binary

@@ -1,0 +1,29 @@
+<Project>
+
+  <!-- Gemeinsame Angaben für alle Projekte unter src\.
+       Die Version wird nur hier gepflegt; build.ps1 und das Programm lesen sie von hier. -->
+  <PropertyGroup>
+    <!-- .NET Framework 4.8 ist in jedem Windows 10/11 enthalten: keine Installation nötig -->
+    <TargetFramework>net48</TargetFramework>
+    <!-- echtes 64-Bit-Programm -->
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>HubeSoft.FastDelete</RootNamespace>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+
+    <Version>1.0.0</Version>
+    <Product>HS-FastDelete</Product>
+    <Company>HubeSoft</Company>
+    <Authors>HubeSoft</Authors>
+    <Copyright>Copyright © 2026 HubeSoft – MIT-Lizenz</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://hubesoft.de</PackageProjectUrl>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="License" Value="MIT" />
+  </ItemGroup>
+
+</Project>
