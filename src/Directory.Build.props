@@ -12,7 +12,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
 
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Product>HS-FastDelete</Product>
     <Company>HubeSoft</Company>
     <Authors>HubeSoft</Authors>

@@ -1,4 +1,4 @@
-﻿HS-FastDelete 1.2.0
+﻿HS-FastDelete 1.2.1
 ===================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -135,6 +135,8 @@ Beschreibung:  https://github.com/Kassi65/HS-FastDelete#readme
 
 Versionen
 ---------
+1.2.1  Menü Hilfe: Programmseite auf hubesoft.de und Programmbeschreibung
+       auf GitHub; doppeltes Tastenkürzel im Hilfemenü behoben.
 1.2.0  Schreibgeschützte Dateien werden beim endgültigen Löschen standard-
        mäßig nicht gelöscht und im Protokoll aufgeführt; mitlöschen über
        Extras bzw. /schreibschutz (auch auf FRITZ!Box-NAS u. a. Samba-
