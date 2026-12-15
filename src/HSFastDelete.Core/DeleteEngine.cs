@@ -151,6 +151,7 @@ namespace HubeSoft.FastDelete
             private readonly ConcurrentBag<DirNode> allNodes = new ConcurrentBag<DirNode>();
             private readonly List<DeleteError> errors = new List<DeleteError>();
             private int active, itemsDone;
+            private int limit = int.MaxValue;        // gleichzeitig arbeitende Threads; sinkt, wenn der Server überlastet ist
             private readonly int itemsTotal;
             private long files, folders, bytes, errorCount, found;
             private volatile bool posix = true;      // wird abgeschaltet, wenn das Dateisystem es nicht kann
@@ -237,6 +238,9 @@ namespace HubeSoft.FastDelete
                 // Erst als Ordner versuchen (Verknüpfungen werden dabei nicht verfolgt) …
                 int st = Nt.Open(IntPtr.Zero, nt, Nt.FileListDirectory | Nt.Delete | Nt.Synchronize | Nt.FileReadAttributes,
                     Nt.FileDirectoryFile | Nt.FileSynchronousIoNonAlert | Nt.FileOpenReparsePoint, out IntPtr h);
+                for (int i = 0; Nt.IsServerBusy(st) && Wait(i); i++)
+                    st = Nt.Open(IntPtr.Zero, nt, Nt.FileListDirectory | Nt.Delete | Nt.Synchronize | Nt.FileReadAttributes,
+                        Nt.FileDirectoryFile | Nt.FileSynchronousIoNonAlert | Nt.FileOpenReparsePoint, out h);
                 if (st == Nt.StatusNotADirectory)
                 {
                     // … sonst ist es eine Datei
@@ -315,7 +319,8 @@ namespace HubeSoft.FastDelete
                         WorkItem w;
                         lock (stack)
                         {
-                            while (stack.Count == 0 && active > 0 && !cancel.IsCancellationRequested)
+                            while ((stack.Count == 0 || active >= Volatile.Read(ref limit)) && active > 0
+                                   && !cancel.IsCancellationRequested)
                                 Monitor.Wait(stack, 200);
                             if (stack.Count == 0 || cancel.IsCancellationRequested)
                             {
@@ -336,6 +341,7 @@ namespace HubeSoft.FastDelete
                             {
                                 active--;
                                 if (active == 0 && stack.Count == 0) Monitor.PulseAll(stack);
+                                else if (stack.Count > 0) Monitor.Pulse(stack);   // ggf. gedrosselten Thread wecken
                             }
                         }
                     }
@@ -349,15 +355,27 @@ namespace HubeSoft.FastDelete
 
             private void Enumerate(DirNode node, IntPtr buffer)
             {
+                // Unterordner werden erst hier geöffnet, nicht schon beim Lesen des Elternordners: so sind
+                // nur die gerade bearbeiteten Ordner offen (kleine Server lehnen viele offene Handles ab)
+                if (node.Handle == IntPtr.Zero && !OpenDir(node)) return;
                 current = node.Path;
                 var subdirs = new List<DirNode>();
                 var list = new List<FileEntry>();
                 bool restart = true;
+                int busy = 0;
                 while (true)
                 {
                     int st = Nt.NtQueryDirectoryFile(node.Handle, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, out _, (void*)buffer,
                         BufferSize, Nt.FileFullDirectoryInformation, 0, null, (byte)(restart ? 1 : 0));
                     restart = false;
+                    if (Nt.IsServerBusy(st) && Wait(busy++) && Reopen(node))
+                    {
+                        // Überlasteter Server (z. B. FRITZ!Box-NAS) verwirft das Handle: neu öffnen und von vorn lesen
+                        subdirs.Clear();
+                        list.Clear();
+                        restart = true;
+                        continue;
+                    }
                     if (st == Nt.StatusNoMoreFiles) break;
                     if (st != 0)
                     {
@@ -391,6 +409,12 @@ namespace HubeSoft.FastDelete
                     }
                     if (cancel.IsCancellationRequested) break;
                 }
+                if (node.Handle == IntPtr.Zero)
+                {
+                    // Neuöffnen gescheitert: ohne Handle nichts darin anfassen
+                    subdirs.Clear();
+                    list.Clear();
+                }
                 Interlocked.Add(ref found, subdirs.Count + list.Count);
 
                 if (cancel.IsCancellationRequested) { node.Failed = true; Release(node); return; }
@@ -401,7 +425,11 @@ namespace HubeSoft.FastDelete
                 int batches = (arr.Length + batch - 1) / batch;
                 Interlocked.Add(ref node.Pending, subdirs.Count + batches);
 
-                foreach (DirNode sub in subdirs) OpenAndPush(sub);
+                foreach (DirNode sub in subdirs)
+                {
+                    sub.Pending = 1;
+                    Push(new WorkItem { Node = sub });
+                }
                 // die erste Dateigruppe gleich selbst löschen, die übrigen für andere Threads einreihen
                 for (int b = batches - 1; b >= 1; b--)
                     Push(new WorkItem { Node = node, Files = arr, Start = b * batch, Count = Math.Min(batch, arr.Length - b * batch) });
@@ -410,10 +438,15 @@ namespace HubeSoft.FastDelete
                 Release(node);   // eigenes Lesen fertig
             }
 
-            private void OpenAndPush(DirNode sub)
+            /// <summary>Öffnet einen Unterordner relativ zum Eltern-Handle; false = Fehler (gemeldet, Eltern freigegeben).</summary>
+            private bool OpenDir(DirNode sub)
             {
+                if (cancel.IsCancellationRequested) { sub.Parent.Failed = true; Release(sub.Parent); return false; }
                 int st = Nt.Open(sub.Parent.Handle, sub.Name, Nt.FileListDirectory | Nt.Delete | Nt.Synchronize | Nt.FileReadAttributes,
                     Nt.FileDirectoryFile | Nt.FileSynchronousIoNonAlert | Nt.FileOpenReparsePoint, out IntPtr h);
+                for (int i = 0; Nt.IsServerBusy(st) && Wait(i); i++)
+                    st = Nt.Open(sub.Parent.Handle, sub.Name, Nt.FileListDirectory | Nt.Delete | Nt.Synchronize | Nt.FileReadAttributes,
+                        Nt.FileDirectoryFile | Nt.FileSynchronousIoNonAlert | Nt.FileOpenReparsePoint, out h);
                 if (st == Nt.StatusAccessDenied)
                 {
                     // ohne Löschrecht am Ordner wenigstens den Inhalt löschen
@@ -430,12 +463,23 @@ namespace HubeSoft.FastDelete
                     AddError(sub.Path, Nt.Message(st));
                     sub.Parent.Failed = true;
                     Release(sub.Parent);
-                    return;
+                    return false;
                 }
                 sub.Handle = h;
-                sub.Pending = 1;
                 allNodes.Add(sub);
-                Push(new WorkItem { Node = sub });
+                return true;
+            }
+
+            /// <summary>Schließt das Ordner-Handle und öffnet den Ordner neu (nach Serverfehler beim Lesen).</summary>
+            private bool Reopen(DirNode node)
+            {
+                CloseNode(node);
+                int st = Nt.Open(node.Parent?.Handle ?? IntPtr.Zero, node.Name,
+                    Nt.FileListDirectory | Nt.Delete | Nt.Synchronize | Nt.FileReadAttributes,
+                    Nt.FileDirectoryFile | Nt.FileSynchronousIoNonAlert | Nt.FileOpenReparsePoint, out IntPtr h);
+                if (st != 0) return false;
+                node.Handle = h;
+                return true;
             }
 
             /// <summary>Eine Arbeitseinheit ist fertig; ist es die letzte des Ordners, wird er gelöscht.</summary>
@@ -455,6 +499,8 @@ namespace HubeSoft.FastDelete
                             Thread.Sleep(options.RetryDelayMs);
                             st = SetDisposition(node.Handle, isDirectory: true);
                         }
+                        for (int i = 0; Nt.IsServerBusy(st) && Wait(i); i++)
+                            st = SetDisposition(node.Handle, isDirectory: true);
                         if (st == 0) { ok = true; Interlocked.Increment(ref folders); }
                         else AddError(node.Path, Nt.Message(st));
                     }
@@ -496,6 +542,10 @@ namespace HubeSoft.FastDelete
                             Thread.Sleep(options.RetryDelayMs);   // z. B. Virenscanner prüft gerade die Datei
                             st = DeleteByName(node.Handle, f.Name, dirLink);
                         }
+                        for (int r = 0; Nt.IsServerBusy(st) && Wait(r); r++)
+                            st = options.Method == DeleteMethod.Win32Pfad
+                                ? DeleteWin32(node.Path + "\\" + f.Name, dirLink)
+                                : DeleteByName(node.Handle, f.Name, dirLink);
                         if (st == 0 || st == Nt.StatusObjectNameNotFound)
                         {
                             if (dirLink) Interlocked.Increment(ref folders);
@@ -548,6 +598,36 @@ namespace HubeSoft.FastDelete
                 }
                 finally { if (h != IntPtr.Zero) Nt.NtClose(h); }
             }
+
+            /// <summary>
+            /// Pause vor dem erneuten Versuch Nr. <paramref name="attempt"/> bei überlastetem Server
+            /// (wachsend 50 ms … 1,6 s, mit Zufallsanteil, damit nicht alle Threads gleichzeitig wiederkommen).
+            /// false = keine weiteren Versuche (Abbruch oder Versuche erschöpft).
+            /// </summary>
+            private bool Wait(int attempt)
+            {
+                if (attempt >= BusyRetries || cancel.IsCancellationRequested) return false;
+                if (attempt == 0) Throttle();
+                int ms = 50 << attempt;
+                lock (jitter) ms += jitter.Next(ms);
+                return !cancel.WaitHandle.WaitOne(ms);
+            }
+
+            /// <summary>Halbiert die Zahl gleichzeitig arbeitender Threads (mindestens <see cref="MinThreads"/>).</summary>
+            private void Throttle()
+            {
+                while (true)
+                {
+                    int l = Volatile.Read(ref limit);
+                    int working = Math.Min(l, Math.Max(MinThreads, Volatile.Read(ref active)));
+                    int next = Math.Max(MinThreads, working / 2);
+                    if (next >= l || Interlocked.CompareExchange(ref limit, next, l) == l) return;
+                }
+            }
+
+            private const int MinThreads = 4;
+            private const int BusyRetries = 6;
+            private readonly Random jitter = new Random();
 
             /// <summary>Setzt das Löschkennzeichen – bevorzugt mit POSIX-Semantik, sonst klassisch.</summary>
             private int SetDisposition(IntPtr h, bool isDirectory)

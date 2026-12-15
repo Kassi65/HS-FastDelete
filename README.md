@@ -30,6 +30,9 @@ Gemessen mit `tools\Benchmark.ps1` auf einer NVMe-SSD (Intel Core i7-10750H, 6 K
 | 100.000 kleine Dateien in 1.111 Ordnern | 39,39 s | 19,48 s | **5,99 s** (6,6×) | 20,37 s | **0,22 s** (92×) |
 | 29.500 Dateien in 9.841 Ordnern (Entwicklerprojekt) | 37,11 s | 9,01 s | **2,89 s** (12,8×) | 13,33 s | **0,51 s** (26×) |
 | 1.100 Dateien à 2 MB | 1,03 s | 0,53 s | **0,17 s** (6,0×) | 0,35 s | **0,09 s** (4,0×) |
+| Netzlaufwerk (FRITZ!Box-NAS): 1.560 Dateien in 156 Ordnern, 1 Durchlauf | 19,80 s | 15,34 s | **11,02 s** (1,8×) | – | – |
+
+Im Netz bremst vor allem der Server. Jede Datei kostet dort eine Anfrage, und kleine Server wie ein Router-NAS beantworten nur wenige hundert pro Sekunde. Der Vorsprung ist deshalb kleiner als lokal, bleibt aber deutlich. Die Automatik nutzt im Netz 8 Threads; mehr bringt auf kleinen Servern nichts, und manche lehnen bei vielen gleichzeitigen Anfragen ab. HS-FastDelete wartet dann kurz und versucht es erneut. Treten trotzdem Fehler auf, die Einstellung „Gleichzeitig“ verringern.
 
 Der Faktor in Klammern bezieht sich auf den Explorer mit derselben Löschart. Gemessen wurde der Löschmotor des Explorers (Windows-Shell, wie bei Entf bzw. Umschalt+Entf) ohne sein Fortschrittsfenster und ohne das vorherige Durchzählen im Dialog – im echten Explorer dauert es eher länger. Beim Erzeugen der Testdaten prüft Microsoft Defender jede neue Datei; für eigene Messungen empfiehlt sich ein Dev Drive oder ein vorübergehender Defender-Ausschluss für den Messordner.
 

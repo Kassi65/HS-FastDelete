@@ -65,9 +65,9 @@ namespace HubeSoft.FastDelete
         public static bool CanRecycle(string path) => KindOf(path) == DriveKind.Lokal;
 
         /// <summary>
-        /// Automatische Anzahl Threads: Netzlaufwerke sind latenzgebunden und profitieren von vielen
-        /// gleichzeitigen Anfragen; lokal reichen so viele wie Prozessorkerne (höchstens 16).
-        /// Werte aus den Messungen mit tools\Benchmark.ps1.
+        /// Automatische Anzahl Threads: lokal so viele wie Prozessorkerne (höchstens 16). Im Netz 8 –
+        /// mehr bringt auf kleinen Servern (NAS, Router) nichts, und manche lehnen bei 16 und mehr
+        /// gleichzeitigen Anfragen das Öffnen ab. Werte aus den Messungen mit tools\Benchmark.ps1.
         /// </summary>
         public static int AutoParallel(IEnumerable<string> paths)
         {
@@ -77,7 +77,7 @@ namespace HubeSoft.FastDelete
                 try { if (KindOf(p) == DriveKind.Netz) { net = true; break; } }
                 catch { /* ungültiger Pfad – Fehler meldet später das Löschen */ }
             }
-            return net ? 32 : Math.Max(4, Math.Min(16, Environment.ProcessorCount));
+            return net ? 8 : Math.Max(4, Math.Min(16, Environment.ProcessorCount));
         }
 
         /// <summary>

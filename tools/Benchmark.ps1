@@ -14,6 +14,7 @@
   Beispiele:
     .\tools\Benchmark.ps1                                   # alle Szenarien, 3 Durchläufe, im TEMP-Ordner
     .\tools\Benchmark.ps1 -Ziel D:\Mess -Szenarien Klein -Wiederholungen 1
+    .\tools\Benchmark.ps1 -Ziel \\server\freigabe\Mess -Szenarien Netz -OhnePapierkorb -Wiederholungen 1
     .\tools\Benchmark.ps1 -Varianten                        # interne Varianten (Methode, Threads) vergleichen
 
   Testeinträge im Papierkorb werden nach jeder Messung wieder entfernt (nur die eigenen).
@@ -21,7 +22,7 @@
 #>
 param(
     [string]$Ziel = (Join-Path $env:TEMP 'HS-FastDelete-Messung'),
-    [ValidateSet('Klein', 'Gross', 'Entwickler')][string[]]$Szenarien = @('Klein', 'Gross', 'Entwickler'),
+    [ValidateSet('Klein', 'Gross', 'Entwickler', 'Netz')][string[]]$Szenarien = @('Klein', 'Gross', 'Entwickler'),
     [int]$Wiederholungen = 3,
     [string]$Exe,
     [switch]$Varianten,
@@ -85,6 +86,8 @@ $szenarioDaten = @{
     'Gross'      = @{ Text = '1.100 große Dateien (2 MB, 2,1 GB), 11 Ordner'; Breite = 10; Tiefe = 1; Dateien = 100; Min = 2MB; Max = 2MB }
     # tiefer, schmaler Baum wie node_modules: viele Ordner, wenige kleine Dateien je Ordner
     'Entwickler' = @{ Text = '29.500 kleine Dateien in 9.841 tief verschachtelten Ordnern'; Breite = 3; Tiefe = 8; Dateien = 3; Min = 200; Max = 4096 }
+    # klein genug für langsame Netzlaufwerke/NAS (dort mit -OhnePapierkorb)
+    'Netz'       = @{ Text = '1.560 kleine Dateien (1–8 KB), 156 Ordner'; Breite = 5; Tiefe = 3; Dateien = 10; Min = 1024; Max = 8192 }
 }
 
 function Neue-Daten($name) {
@@ -99,7 +102,7 @@ function Neue-Daten($name) {
 # Nur die eigenen Testeinträge aus dem Papierkorb entfernen ($I-Datei nennt den Originalpfad)
 function Papierkorb-Aufraeumen {
     $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-    $lw = [IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $Ziel).Path)
+    $lw = [IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $Ziel).ProviderPath)
     $bin = Join-Path $lw "`$Recycle.Bin\$sid"
     if (-not (Test-Path -LiteralPath $bin)) { return }
     Get-ChildItem -LiteralPath $bin -Force -Filter '$I*' | ForEach-Object {
@@ -137,7 +140,7 @@ if ($Varianten) {
 }
 
 New-Item -ItemType Directory -Force $Ziel | Out-Null
-$Ziel = (Resolve-Path -LiteralPath $Ziel).Path
+$Ziel = (Resolve-Path -LiteralPath $Ziel).ProviderPath
 $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim()
 $disk = try { $p = Get-Partition -DriveLetter $Ziel[0] -ErrorAction Stop; (Get-Disk -Number $p.DiskNumber).FriendlyName } catch { '?' }
 Write-Host "HS-FastDelete – Zeitmessung gegen den Explorer"

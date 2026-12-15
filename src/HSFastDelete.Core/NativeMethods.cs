@@ -64,6 +64,27 @@ namespace HubeSoft.FastDelete
         public const int StatusFileIsADirectory = unchecked((int)0xC00000BA);
         public const int StatusNotADirectory = unchecked((int)0xC0000103);
 
+        /// <summary>
+        /// Meldungen eines überlasteten Servers (z. B. NAS mit vielen gleichzeitigen Anfragen):
+        /// kein echter Fehler des Elements – nach kurzer Pause erneut versuchen.
+        /// </summary>
+        public static bool IsServerBusy(int status)
+        {
+            switch (unchecked((uint)status))
+            {
+                case 0xC0000001:   // STATUS_UNSUCCESSFUL (Samba-Server bei Überlast)
+                case 0xC000009A:   // STATUS_INSUFFICIENT_RESOURCES
+                case 0xC0000205:   // STATUS_INSUFF_SERVER_RESOURCES
+                case 0xC00000D0:   // STATUS_REQUEST_NOT_ACCEPTED
+                case 0xC000011F:   // STATUS_TOO_MANY_OPENED_FILES
+                case 0xC00000C4:   // STATUS_UNEXPECTED_NETWORK_ERROR
+                case 0xC000020C:   // STATUS_CONNECTION_DISCONNECTED
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         [StructLayout(LayoutKind.Sequential)]
         public struct UnicodeString
         {
