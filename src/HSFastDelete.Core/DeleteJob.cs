@@ -76,7 +76,7 @@ namespace HubeSoft.FastDelete
         {
             var sb = new StringBuilder();
             sb.Append("# HS-FastDelete-Vorgabe – je Zeile ein Pfad (Platzhalter * und ? im letzten Teil erlaubt)\r\n");
-            sb.Append("# Ausführen: HS-fDel.exe \"").Append(Path.GetFileName(file)).Append("\" /ja   oder   HS-FastDelete.exe \"")
+            sb.Append("# Ausführen: HS-fDel.exe \"").Append(Path.GetFileName(file)).Append("\" /yes   oder   HS-FastDelete.exe \"")
               .Append(Path.GetFileName(file)).Append("\" /auto\r\n");
             sb.Append("#Loeschart = ").Append(Mode == DeleteMode.Endgueltig ? "Endgueltig" : "Papierkorb").Append("\r\n");
             sb.Append("#Parallel = ").Append(Parallel).Append("\r\n");

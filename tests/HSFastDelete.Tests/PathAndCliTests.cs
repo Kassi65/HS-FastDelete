@@ -64,7 +64,7 @@ namespace HubeSoft.FastDelete.Tests
         [Fact]
         public void Befehlszeile_Schalter()
         {
-            CliOptions o = CliOptions.Parse(new[] { @"C:\x", "/endgueltig", "-ja", "/parallel:12", "/RUHIG", @"D:\y z" });
+            CliOptions o = CliOptions.Parse(new[] { @"C:\x", "/permanent", "-yes", "/parallel:12", "/SILENT", @"D:\y z" });
             Assert.Null(o.Error);
             Assert.Equal(DeleteMode.Endgueltig, o.Mode);
             Assert.True(o.Yes && o.Quiet);
@@ -72,11 +72,25 @@ namespace HubeSoft.FastDelete.Tests
             Assert.Equal(2, o.Paths.Count);
         }
 
+        [Fact]
+        public void Befehlszeile_deutsche_Schalter_gelten_weiter()
+        {
+            CliOptions o = CliOptions.Parse(new[] { @"C:\x", "/endgueltig", "/ja", "/ruhig", "/wiederholen:2", "/keinprotokoll", "/schreibschutz" });
+            Assert.Null(o.Error);
+            Assert.Equal(DeleteMode.Endgueltig, o.Mode);
+            Assert.True(o.Yes && o.Quiet && o.NoLog && o.DeleteReadOnly);
+            Assert.Equal(2, o.Retries);
+            Assert.Equal(DeleteMode.Papierkorb, CliOptions.Parse(new[] { @"C:\x", "/papierkorb" }).Mode);
+            Assert.Equal(DeleteMode.Papierkorb, CliOptions.Parse(new[] { @"C:\x", "/recycle" }).Mode);
+            Assert.Equal(true, CliOptions.Parse(new[] { "/contextmenu:on" }).ContextMenu);
+            Assert.Equal(true, CliOptions.Parse(new[] { "/kontextmenue:ein" }).ContextMenu);
+        }
+
         [Theory]
         [InlineData("/parallel:0")]
         [InlineData("/parallel:abc")]
         [InlineData("/unbekannt")]
-        [InlineData("/kontextmenue:vielleicht")]
+        [InlineData("/contextmenu:vielleicht")]
         public void Befehlszeile_Fehler(string sw) => Assert.NotNull(CliOptions.Parse(new[] { @"C:\x", sw }).Error);
 
         [Fact]
@@ -84,6 +98,7 @@ namespace HubeSoft.FastDelete.Tests
         {
             Assert.NotNull(CliOptions.Parse(new string[0]).Error);
             Assert.True(CliOptions.Parse(new[] { "/?" }).Help);
+            Assert.Equal(false, CliOptions.Parse(new[] { "/contextmenu:off" }).ContextMenu);
             Assert.Equal(false, CliOptions.Parse(new[] { "/kontextmenue:aus" }).ContextMenu);
         }
 

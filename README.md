@@ -18,7 +18,7 @@ HS-FastDelete (kurz **HS-fDel**) löscht große Ordner mit vielen Dateien um ein
 - **Wiederholen nach Fehlern:** Auf Wunsch bis zu 100 weitere Durchläufe, bis keine Fehler mehr auftreten – z. B. wenn eine Datei kurz gesperrt war oder ein Server zwischendurch nicht antwortet.
 - **Protokoll** nach jedem Löschvorgang: Einträge, Ergebnis, Start, Ende und Dauer, alle Fehler.
 - **Sicher:** Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht – ihr Ziel bleibt unberührt. Laufwerke, Windows-, Programm- und Benutzerordner sind geschützt. Vor dem endgültigen Löschen fragt das Programm nach. Wer das nicht möchte, schaltet die Rückfrage unter *Extras → Vor dem endgültigen Löschen nachfragen* ab; die Wahl wird gemerkt. Ist der Papierkorb gewählt und liegen Elemente auf einem Netzlaufwerk, wird trotzdem immer gefragt.
-- **Schreibschutz wird respektiert:** Schreibgeschützte Dateien (z. B. in `.git\objects`) werden beim endgültigen Löschen standardmäßig **nicht** gelöscht – sie bleiben samt ihren Ordnern stehen, der Eintrag gilt als „teilweise“ (kein Fehler), und das Protokoll listet jede dieser Dateien auf. Wer sie mitlöschen will, schaltet *Extras → Schreibgeschützte Dateien löschen (Schreibschutz aufheben)* ein (wird gemerkt) bzw. nutzt `/schreibschutz`.
+- **Schreibschutz wird respektiert:** Schreibgeschützte Dateien (z. B. in `.git\objects`) werden beim endgültigen Löschen standardmäßig **nicht** gelöscht – sie bleiben samt ihren Ordnern stehen, der Eintrag gilt als „teilweise“ (kein Fehler), und das Protokoll listet jede dieser Dateien auf. Wer sie mitlöschen will, schaltet *Extras → Schreibgeschützte Dateien löschen (Schreibschutz aufheben)* ein (wird gemerkt) bzw. nutzt `/readonly`.
 - Helle und dunkle Darstellung (folgt standardmäßig Windows), Windows-Kontrastdesigns
 - Barrierearm: Mindestkontrast nach WCAG 2.1 AA, Schrift folgt der Windows-Textgröße, vollständig per Tastatur bedienbar, Statusmeldungen für Screenreader
 - 64-Bit-Programm, keine Installation von Laufzeitumgebungen nötig
@@ -61,7 +61,7 @@ Der Faktor in Klammern bezieht sich auf den Explorer mit derselben Löschart. Ge
 Automatisch ausführen, z. B. in der Windows-Aufgabenplanung (*Extras › Aufruf für die Aufgabenplanung kopieren* legt den passenden Befehl in die Zwischenablage):
 
 ```powershell
-HS-fDel.exe "D:\Vorgaben\Aufräumen.fdel" /ja /ruhig     # ohne Fenster
+HS-fDel.exe "D:\Vorgaben\Aufräumen.fdel" /yes /silent   # ohne Fenster
 HS-FastDelete.exe "D:\Vorgaben\Aufräumen.fdel" /auto    # mit Fenster, schließt danach
 ```
 
@@ -87,31 +87,33 @@ Nach jedem Löschvorgang (Fenster und Befehlszeile) entsteht ein Protokoll unter
 ### Befehlszeile
 
 ```text
-HS-fDel.exe <Pfad> [<Pfad> ...] [/papierkorb | /endgueltig] [/ja] [/parallel:<n>] [/ruhig]
-HS-fDel.exe <Vorgabe.fdel> [/ja] [/ruhig] [weitere Schalter überschreiben die Vorgabe]
-HS-fDel.exe /kontextmenue:ein | /kontextmenue:aus
+HS-fDel.exe <Pfad> [<Pfad> ...] [/recycle | /permanent] [/yes] [/parallel:<n>] [/silent]
+HS-fDel.exe <Vorgabe.fdel> [/yes] [/silent] [weitere Schalter überschreiben die Vorgabe]
+HS-fDel.exe /contextmenu:on | /contextmenu:off
 ```
 
 | Schalter | Bedeutung |
 |---|---|
-| `/papierkorb` | in den Papierkorb verschieben (Standard) |
-| `/endgueltig` | endgültig löschen (fragt j/n, außer mit `/ja`) |
-| `/ja` | ohne Rückfrage, für Skripte |
+| `/recycle` | in den Papierkorb verschieben (Standard) |
+| `/permanent` | endgültig löschen (fragt j/n, außer mit `/yes`) |
+| `/yes` | ohne Rückfrage, für Skripte |
 | `/parallel:<n>` | Anzahl Threads 1–64 (Standard: automatisch) |
-| `/schreibschutz` | auch schreibgeschützte Dateien löschen (Schreibschutz aufheben); ohne den Schalter bleiben sie stehen und stehen im Protokoll |
-| `/wiederholen:<n>` | nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler mehr auftreten (0–100, Standard 0) |
-| `/ruhig` | nur das Ergebnis ausgeben |
-| `/speichern:<Datei.fdel>` | Pfade und Optionen als Vorgabe speichern, ohne zu löschen |
-| `/keinprotokoll` | kein Protokoll schreiben |
-| `/kontextmenue:ein\|aus` | Explorer-Kontextmenü für den angemeldeten Benutzer ein- bzw. austragen |
+| `/readonly` | auch schreibgeschützte Dateien löschen (Schreibschutz aufheben); ohne den Schalter bleiben sie stehen und stehen im Protokoll |
+| `/retry:<n>` | nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler mehr auftreten (0–100, Standard 0) |
+| `/silent` | nur das Ergebnis ausgeben |
+| `/save:<Datei.fdel>` | Pfade und Optionen als Vorgabe speichern, ohne zu löschen |
+| `/nolog` | kein Protokoll schreiben |
+| `/contextmenu:on\|off` | Explorer-Kontextmenü für den angemeldeten Benutzer ein- bzw. austragen |
+
+Die deutschen Schalter früherer Versionen (`/endgueltig`, `/ja`, `/ruhig`, `/papierkorb`, `/schreibschutz`, `/wiederholen`, `/speichern`, `/keinprotokoll`, `/kontextmenue:ein|aus`) werden weiterhin verstanden – bestehende Skripte und geplante Aufgaben laufen unverändert.
 
 Platzhalter im letzten Pfadteil sind erlaubt (`D:\Temp\*.tmp`). Direkt angegebene Pfade müssen existieren; nicht vorhandene Pfade einer Vorgabe werden übersprungen. Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen, 3 = Aufruf, Pfad oder Löschart ungültig.
 
 ```powershell
 HS-fDel.exe "D:\Projekte\alt"                       # in den Papierkorb
-HS-fDel.exe D:\Build\obj D:\Build\bin /endgueltig /ja
-HS-fDel.exe \\nas\daten\temp /endgueltig
-HS-fDel.exe D:\Build\obj D:\Temp\*.tmp /endgueltig /speichern:D:\Vorgaben\Aufräumen.fdel
+HS-fDel.exe D:\Build\obj D:\Build\bin /permanent /yes
+HS-fDel.exe \\nas\daten\temp /permanent
+HS-fDel.exe D:\Build\obj D:\Temp\*.tmp /permanent /save:D:\Vorgaben\Aufräumen.fdel
 ```
 
 ## Download und Installation

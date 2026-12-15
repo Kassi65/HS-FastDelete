@@ -94,7 +94,7 @@ Root: HKA; Subkey: "Software\Classes\HubeSoft.FastDelete.Vorgabe\shell\open\comm
 
 [UninstallRun]
 ; auch einen im Programm (Menü Extras) gesetzten Eintrag des Benutzers entfernen
-Filename: "{app}\{#CliExe}"; Parameters: "/kontextmenue:aus"; Flags: runhidden; RunOnceId: "KontextmenueAus"
+Filename: "{app}\{#CliExe}"; Parameters: "/contextmenu:off"; Flags: runhidden; RunOnceId: "KontextmenueAus"
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

@@ -54,24 +54,24 @@ namespace HubeSoft.FastDelete.Tests
         [Fact]
         public void Befehlszeile_erkennt_Vorgabe_und_Speichern()
         {
-            CliOptions o = CliOptions.Parse(new[] { @"D:\a.fdel", "/ja" });
+            CliOptions o = CliOptions.Parse(new[] { @"D:\a.fdel", "/yes" });
             Assert.Null(o.Error);
             Assert.Equal(@"D:\a.fdel", o.JobArgument);
             Assert.Empty(o.Paths);
-            o = CliOptions.Parse(new[] { @"D:\x", "/endgueltig", @"/speichern:D:\neu" });
+            o = CliOptions.Parse(new[] { @"D:\x", "/permanent", @"/save:D:\neu" });
             Assert.Equal(@"D:\neu.fdel", o.SavePath);
-            Assert.True(CliOptions.Parse(new[] { @"D:\x", "/keinprotokoll" }).NoLog);
+            Assert.True(CliOptions.Parse(new[] { @"D:\x", "/nolog" }).NoLog);
         }
 
         [Fact]
         public void Befehlszeile_Wiederholungen()
         {
-            CliOptions o = CliOptions.Parse(new[] { @"D:\x", "/wiederholen:3" });
+            CliOptions o = CliOptions.Parse(new[] { @"D:\x", "/retry:3" });
             Assert.Null(o.Error);
             Assert.True(o.RetriesGiven);
             Assert.Equal(3, o.Retries);
-            Assert.NotNull(CliOptions.Parse(new[] { @"D:\x", "/wiederholen:101" }).Error);
-            Assert.NotNull(CliOptions.Parse(new[] { @"D:\x", "/wiederholen:x" }).Error);
+            Assert.NotNull(CliOptions.Parse(new[] { @"D:\x", "/retry:101" }).Error);
+            Assert.NotNull(CliOptions.Parse(new[] { @"D:\x", "/retry:x" }).Error);
         }
 
         /// <summary>Gesperrte Datei: Sperre wird nach dem Erstlauf aufgehoben, der 2. Durchlauf löscht den Rest.</summary>
@@ -152,6 +152,7 @@ namespace HubeSoft.FastDelete.Tests
         public void Befehlszeile_Schreibschutz()
         {
             Assert.False(CliOptions.Parse(new[] { @"D:\x" }).DeleteReadOnly);
+            Assert.True(CliOptions.Parse(new[] { @"D:\x", "/readonly" }).DeleteReadOnly);
             Assert.True(CliOptions.Parse(new[] { @"D:\x", "/schreibschutz" }).DeleteReadOnly);
         }
 

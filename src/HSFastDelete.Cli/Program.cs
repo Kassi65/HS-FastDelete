@@ -67,7 +67,7 @@ namespace HubeSoft.FastDelete.Cli
                     string noBin = paths.FirstOrDefault(p => !PathRules.CanRecycle(p));
                     if (noBin != null)
                         return Invalid($"{noBin}: Auf Netzlaufwerken und Wechseldatenträgern gibt es keinen Papierkorb. " +
-                                       "Zum endgültigen Löschen /endgueltig angeben.");
+                                       "Zum endgültigen Löschen /permanent angeben.");
                 }
             }
 
@@ -82,7 +82,7 @@ namespace HubeSoft.FastDelete.Cli
             {
                 job.Save(file);
                 Out("Vorgabe gespeichert: " + Path.GetFullPath(file));
-                Out($"Ausführen mit:      {AppInfo.CliName}.exe \"{Path.GetFullPath(file)}\" /ja");
+                Out($"Ausführen mit:      {AppInfo.CliName}.exe \"{Path.GetFullPath(file)}\" /yes");
                 return ExitOk;
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is NotSupportedException)
@@ -129,7 +129,7 @@ namespace HubeSoft.FastDelete.Cli
         {
             if (Console.IsInputRedirected)
             {
-                Err("Fehler: Endgültiges Löschen ohne Konsole braucht /ja.");
+                Err("Fehler: Endgültiges Löschen ohne Konsole braucht /yes.");
                 return false;
             }
             Out(paths.Count == 1 ? "Endgültig löschen:" : $"Endgültig löschen ({paths.Count} Elemente):");

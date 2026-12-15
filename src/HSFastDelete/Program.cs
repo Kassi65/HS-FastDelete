@@ -18,7 +18,7 @@ namespace HubeSoft.FastDelete
             "\t\tdas Fenster danach – z. B. für die Windows-Aufgabenplanung.\n\n" +
             "Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen, 3 = Vorgabe ungültig.\n\n" +
             "Ohne Fenster (für Skripte) gibt es die Befehlszeile:\n" +
-            "HS-fDel.exe <Pfad> [/endgueltig] [/ja] … (Hilfe: HS-fDel.exe /?)";
+            "HS-fDel.exe <Pfad> [/permanent] [/yes] … (Hilfe: HS-fDel.exe /?)";
 
         [STAThread]
         private static int Main(string[] args)

@@ -6,8 +6,8 @@
     Explorer endgültig   – Umschalt+Entf: Windows-Shell (SHFileOperation/IFileOperation), wie der Explorer
     Explorer Papierkorb  – Entf: dasselbe mit Papierkorb
     rd /s /q             – klassischer Befehl der Eingabeaufforderung (nur endgültig, zum Vergleich)
-    HS-fDel endgültig    – HS-fDel.exe /endgueltig /ja
-    HS-fDel Papierkorb   – HS-fDel.exe /papierkorb
+    HS-fDel endgültig    – HS-fDel.exe /permanent /yes
+    HS-fDel Papierkorb   – HS-fDel.exe /recycle
   Der Explorer zeigt beim Löschen zusätzlich ein Fortschrittsfenster; das entfällt hier – die
   Explorer-Werte sind also eher zu günstig.
 
@@ -111,7 +111,7 @@ function Papierkorb-Aufraeumen {
         $orig = [Text.Encoding]::Unicode.GetString($b, 28, $b.Length - 30)
         if ($orig.StartsWith($Ziel, [StringComparison]::OrdinalIgnoreCase)) {
             $r = Join-Path $bin ('$R' + $_.Name.Substring(2))
-            if (Test-Path -LiteralPath $r) { & $Exe $r /endgueltig /ja /ruhig /keinprotokoll | Out-Null }
+            if (Test-Path -LiteralPath $r) { & $Exe $r /permanent /yes /silent /nolog | Out-Null }
             Remove-Item -LiteralPath $_.FullName -Force
         }
     }
@@ -123,9 +123,9 @@ function Miss($methode, $pfad) {
         'Explorer endgültig'  { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($pfad, 'OnlyErrorDialogs', 'DeletePermanently') }
         'Explorer Papierkorb' { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($pfad, 'OnlyErrorDialogs', 'SendToRecycleBin') }
         'rd /s /q'            { cmd /c "rd /s /q `"$pfad`"" }
-        'HS-fDel endgültig'   { & $Exe $pfad /endgueltig /ja /ruhig /keinprotokoll | Out-Null }
-        'HS-fDel Papierkorb'  { & $Exe $pfad /papierkorb /ruhig /keinprotokoll | Out-Null }
-        'Variante *'          { $a = $methode.Substring(9).Split(' '); & $Exe $pfad /endgueltig /ja /ruhig /keinprotokoll "/methode:$($a[0])" "/parallel:$($a[1])" | Out-Null }
+        'HS-fDel endgültig'   { & $Exe $pfad /permanent /yes /silent /nolog | Out-Null }
+        'HS-fDel Papierkorb'  { & $Exe $pfad /recycle /silent /nolog | Out-Null }
+        'Variante *'          { $a = $methode.Substring(9).Split(' '); & $Exe $pfad /permanent /yes /silent /nolog "/method:$($a[0])" "/parallel:$($a[1])" | Out-Null }
     }
     $sw.Stop()
     if (Test-Path -LiteralPath $pfad) { throw "$methode hat '$pfad' nicht vollständig gelöscht." }

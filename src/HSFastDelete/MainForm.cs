@@ -582,7 +582,7 @@ namespace HubeSoft.FastDelete
             if (jobPath == null) return;
             if (dirty && !SaveJob(jobPath)) return;
             string cli = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath) ?? "", AppInfo.CliName + ".exe");
-            string cmd = $"\"{cli}\" \"{jobPath}\" /ja /ruhig";
+            string cmd = $"\"{cli}\" \"{jobPath}\" /yes /silent";
             Clipboard.SetText(cmd);
             MessageBox.Show(this,
                 "Der Aufruf steht in der Zwischenablage:\n\n" + cmd + "\n\n" +

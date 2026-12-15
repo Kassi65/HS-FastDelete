@@ -86,7 +86,7 @@ namespace HubeSoft.FastDelete
                 var deleted = r.ReadOnlyFiles.Where(f => f.Deleted).Select(f => f.Path).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (kept.Count > 0)
                 {
-                    sb.Append("  nicht gelöscht (mitlöschen: Extras > Schreibgeschützte Dateien löschen bzw. /schreibschutz):\r\n");
+                    sb.Append("  nicht gelöscht (mitlöschen: Extras > Schreibgeschützte Dateien löschen bzw. /readonly):\r\n");
                     foreach (string p in kept) sb.Append("    ").Append(p).Append("\r\n");
                 }
                 if (deleted.Count > 0)

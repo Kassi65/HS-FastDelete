@@ -48,7 +48,7 @@ Schreibgeschützte Dateien:
   Ordnern stehen; der Eintrag gilt als "teilweise" (kein Fehler), und das
   Protokoll listet jede dieser Dateien auf. Mitlöschen: Extras >
   "Schreibgeschützte Dateien löschen (Schreibschutz aufheben)" (wird
-  gemerkt) bzw. in der Befehlszeile /schreibschutz. Beim Verschieben in
+  gemerkt) bzw. in der Befehlszeile /readonly. Beim Verschieben in
   den Papierkorb gilt das nicht - dort lässt sich alles wiederherstellen.
 
 Vorgaben (*.fdel) für wiederkehrende Löschvorgänge:
@@ -59,7 +59,7 @@ Vorgaben (*.fdel) für wiederkehrende Löschvorgänge:
   bei einem späteren Lauf nicht vorhanden sind, werden übersprungen.
   Automatisch ausführen (z. B. Windows-Aufgabenplanung; "Extras > Aufruf
   für die Aufgabenplanung kopieren" legt den Befehl in die Zwischenablage):
-    HS-fDel.exe "D:\Vorgaben\Aufraeumen.fdel" /ja /ruhig    (ohne Fenster)
+    HS-fDel.exe "D:\Vorgaben\Aufraeumen.fdel" /yes /silent  (ohne Fenster)
     HS-FastDelete.exe "D:\Vorgaben\Aufraeumen.fdel" /auto   (mit Fenster)
   Automatische Läufe fragen nicht nach; Elemente auf Netzlaufwerken werden
   dabei nur gelöscht, wenn die Vorgabe "endgültig" vorsieht.
@@ -78,17 +78,19 @@ Im Explorer (Rechtsklick):
   mit allen markierten Elementen.
 
 Befehlszeile (ohne Fenster, z. B. für Skripte):
-  HS-fDel.exe <Pfad> [<Pfad> ...] [/papierkorb | /endgueltig] [/ja]
-              [/parallel:<n>] [/ruhig]
-  HS-fDel.exe <Vorgabe.fdel> [/ja] [/ruhig]
-  HS-fDel.exe /kontextmenue:ein | /kontextmenue:aus
-  Weitere Schalter: /schreibschutz (schreibgeschützte Dateien mitlöschen),
-  /wiederholen:<n> (nach Fehlern bis zu n weitere
-  Durchläufe, 0-100), /speichern:<Datei.fdel> (Vorgabe anlegen, ohne zu
-  löschen), /keinprotokoll.
+  HS-fDel.exe <Pfad> [<Pfad> ...] [/recycle | /permanent] [/yes]
+              [/parallel:<n>] [/silent]
+  HS-fDel.exe <Vorgabe.fdel> [/yes] [/silent]
+  HS-fDel.exe /contextmenu:on | /contextmenu:off
+  Weitere Schalter: /readonly (schreibgeschützte Dateien mitlöschen),
+  /retry:<n> (nach Fehlern bis zu n weitere Durchläufe, 0-100),
+  /save:<Datei.fdel> (Vorgabe anlegen, ohne zu löschen), /nolog.
+  Die deutschen Schalter früherer Versionen (/endgueltig, /ja, /ruhig,
+  /papierkorb, /schreibschutz, /wiederholen, /speichern, /keinprotokoll,
+  /kontextmenue:ein|aus) werden weiterhin verstanden.
   Beispiele:
     HS-fDel.exe "D:\Projekte\alt"                  (in den Papierkorb)
-    HS-fDel.exe D:\Build\obj D:\Build\bin /endgueltig /ja
+    HS-fDel.exe D:\Build\obj D:\Build\bin /permanent /yes
   Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen,
              3 = Aufruf, Pfad oder Löschart ungültig.
   Ausführliche Hilfe: HS-fDel.exe /?

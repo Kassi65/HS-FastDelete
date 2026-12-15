@@ -15,36 +15,37 @@ namespace HubeSoft.FastDelete
             "Aufruf:\r\n" +
             "  HS-fDel.exe <Pfad> [<Pfad> ...] [Optionen]\r\n" +
             "  HS-fDel.exe <Vorgabe.fdel> [<Pfad> ...] [Optionen]\r\n" +
-            "  HS-fDel.exe /kontextmenue:ein | /kontextmenue:aus\r\n" +
+            "  HS-fDel.exe /contextmenu:on | /contextmenu:off\r\n" +
             "\r\n" +
             "  <Pfad>              Datei oder Ordner (samt Inhalt); mehrfach möglich.\r\n" +
             "                      Platzhalter * und ? im letzten Teil erlaubt (z. B. C:\\Temp\\*.tmp).\r\n" +
             "  <Vorgabe.fdel>      gespeicherte Vorgabe (Pfade und Optionen, in HS-FastDelete\r\n" +
-            "                      oder mit /speichern angelegt) - für wiederkehrende und\r\n" +
+            "                      oder mit /save angelegt) - für wiederkehrende und\r\n" +
             "                      geplante Löschvorgänge. Nicht vorhandene Pfade einer Vorgabe\r\n" +
             "                      werden übersprungen (kein Fehler). Schalter überschreiben\r\n" +
             "                      die Angaben der Vorgabe.\r\n" +
             "\r\n" +
             "Optionen:\r\n" +
-            "  /papierkorb         in den Papierkorb verschieben (Standard).\r\n" +
-            "  /endgueltig         endgültig löschen - auf Netzlaufwerken und\r\n" +
+            "  /recycle            in den Papierkorb verschieben (Standard).\r\n" +
+            "  /permanent          endgültig löschen - auf Netzlaufwerken und\r\n" +
             "                      Wechseldatenträgern die einzige Möglichkeit.\r\n" +
-            "  /ja                 ohne Rückfrage (für Skripte).\r\n" +
+            "  /yes                ohne Rückfrage (für Skripte).\r\n" +
             "  /parallel:<n>       so viele Threads, 1-64 (Standard: automatisch).\r\n" +
-            "  /schreibschutz      auch schreibgeschützte Dateien löschen (Schreibschutz\r\n" +
+            "  /readonly           auch schreibgeschützte Dateien löschen (Schreibschutz\r\n" +
             "                      aufheben). Ohne diesen Schalter bleiben sie stehen und\r\n" +
             "                      werden im Protokoll aufgeführt.\r\n" +
-            "  /wiederholen:<n>    nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler\r\n" +
+            "  /retry:<n>          nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler\r\n" +
             "                      mehr auftreten (0-100, Standard 0).\r\n" +
-            "  /ruhig              keine Fortschrittsanzeige, nur das Ergebnis.\r\n" +
-            "  /speichern:<Datei.fdel>  Pfade und Optionen als Vorgabe speichern, ohne zu löschen.\r\n" +
-            "  /keinprotokoll      kein Protokoll schreiben (Standard: Protokoll unter\r\n" +
+            "  /silent             keine Fortschrittsanzeige, nur das Ergebnis.\r\n" +
+            "  /save:<Datei.fdel>  Pfade und Optionen als Vorgabe speichern, ohne zu löschen.\r\n" +
+            "  /nolog              kein Protokoll schreiben (Standard: Protokoll unter\r\n" +
             "                      %LOCALAPPDATA%\\HubeSoft\\HS-FastDelete\\Protokolle).\r\n" +
-            "  /kontextmenue:ein   \"Mit HS-FastDelete löschen\" im Explorer-Kontextmenü eintragen\r\n" +
-            "  /kontextmenue:aus   und wieder austragen (für den angemeldeten Benutzer).\r\n" +
+            "  /contextmenu:on     \"Mit HS-FastDelete löschen\" im Explorer-Kontextmenü eintragen\r\n" +
+            "  /contextmenu:off    und wieder austragen (für den angemeldeten Benutzer).\r\n" +
             "  /?                  diese Hilfe.\r\n" +
             "\r\n" +
             "Schalter dürfen mit / oder - beginnen. Pfade mit Leerzeichen in \"...\" setzen.\r\n" +
+            "Die deutschen Schalter früherer Versionen (/endgueltig, /ja, /ruhig ...) gelten weiter.\r\n" +
             "Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht,\r\n" +
             "ihr Ziel bleibt unberührt. Laufwerke und Systemordner werden nicht gelöscht.\r\n" +
             "\r\n" +
@@ -53,24 +54,24 @@ namespace HubeSoft.FastDelete
             "\r\n" +
             "Beispiele:\r\n" +
             "  HS-fDel.exe \"D:\\Projekte\\alt\"                       (in den Papierkorb)\r\n" +
-            "  HS-fDel.exe D:\\Build\\obj D:\\Build\\bin /endgueltig /ja\r\n" +
-            "  HS-fDel.exe \\\\nas\\daten\\temp /endgueltig\r\n" +
-            "  HS-fDel.exe D:\\Build\\obj D:\\Temp\\*.tmp /endgueltig /speichern:D:\\Aufraeumen.fdel\r\n" +
-            "  HS-fDel.exe D:\\Aufraeumen.fdel /ja /ruhig     (z. B. in der Windows-Aufgabenplanung)\r\n";
+            "  HS-fDel.exe D:\\Build\\obj D:\\Build\\bin /permanent /yes\r\n" +
+            "  HS-fDel.exe \\\\nas\\daten\\temp /permanent\r\n" +
+            "  HS-fDel.exe D:\\Build\\obj D:\\Temp\\*.tmp /permanent /save:D:\\Aufraeumen.fdel\r\n" +
+            "  HS-fDel.exe D:\\Aufraeumen.fdel /yes /silent    (z. B. in der Windows-Aufgabenplanung)\r\n";
 
         private CliOptions() { }
 
         public List<string> Paths { get; } = new List<string>();
         /// <summary>Angegebene Vorgabe (*.fdel), wie in der Befehlszeile geschrieben, oder null.</summary>
         public string JobArgument { get; private set; }
-        /// <summary>Ziel von /speichern oder null.</summary>
+        /// <summary>Ziel von /save oder null.</summary>
         public string SavePath { get; private set; }
         public bool NoLog { get; private set; }
         public bool ParallelGiven { get; private set; }
         public bool RetriesGiven { get; private set; }
-        /// <summary>/schreibschutz – schreibgeschützte Dateien mitlöschen.</summary>
+        /// <summary>/readonly – schreibgeschützte Dateien mitlöschen.</summary>
         public bool DeleteReadOnly { get; private set; }
-        /// <summary>/wiederholen:n – weitere Durchläufe nach Fehlern.</summary>
+        /// <summary>/retry:n – weitere Durchläufe nach Fehlern.</summary>
         public int Retries { get; private set; }
         public DeleteMode Mode { get; private set; } = DeleteMode.Papierkorb;
         /// <summary>Wurde die Löschart ausdrücklich angegeben?</summary>
@@ -79,9 +80,9 @@ namespace HubeSoft.FastDelete
         public bool Quiet { get; private set; }
         public bool Help { get; private set; }
         public int Parallel { get; private set; }
-        /// <summary>/kontextmenue:ein → true, :aus → false, sonst null.</summary>
+        /// <summary>/contextmenu:on → true, :off → false, sonst null.</summary>
         public bool? ContextMenu { get; private set; }
-        /// <summary>Nur für Vergleichsmessungen (tools\Benchmark.ps1): /methode:… und /gruppe:n.</summary>
+        /// <summary>Nur für Vergleichsmessungen (tools\Benchmark.ps1): /method:… und /batch:n.</summary>
         public DeleteMethod Method { get; private set; } = DeleteMethod.NtRelativ;
         public int BatchSize { get; private set; } = 1024;
         /// <summary>Aufruf aus dem Explorer-Kontextmenü (nur Oberfläche).</summary>
@@ -104,10 +105,10 @@ namespace HubeSoft.FastDelete
                     switch (sw.ToLowerInvariant())
                     {
                         case "?": case "h": case "help": case "hilfe": o.Help = true; break;
-                        case "papierkorb": case "p": o.Mode = DeleteMode.Papierkorb; o.ModeGiven = true; break;
-                        case "endgueltig": case "endgültig": case "e": o.Mode = DeleteMode.Endgueltig; o.ModeGiven = true; break;
+                        case "recycle": case "recyclebin": case "papierkorb": case "p": o.Mode = DeleteMode.Papierkorb; o.ModeGiven = true; break;
+                        case "permanent": case "endgueltig": case "endgültig": case "e": o.Mode = DeleteMode.Endgueltig; o.ModeGiven = true; break;
                         case "ja": case "j": case "y": case "yes": o.Yes = true; break;
-                        case "ruhig": case "q": o.Quiet = true; break;
+                        case "silent": case "quiet": case "ruhig": case "q": o.Quiet = true; break;
                         case "explorer": o.FromExplorer = true; break;
                         case "parallel":
                             if (!int.TryParse(val, out int n) || n < 1 || n > 64)
@@ -115,33 +116,34 @@ namespace HubeSoft.FastDelete
                             o.Parallel = n;
                             o.ParallelGiven = true;
                             break;
-                        case "wiederholen":
-                        case "wiederholungen":
+                        case "retry": case "retries":
+                        case "wiederholen": case "wiederholungen":
                             if (!int.TryParse(val, out int w) || w < 0 || w > JobRunner.MaxRetries)
-                                return o.Fail($"/wiederholen erwartet eine Zahl von 0 bis {JobRunner.MaxRetries}, z. B. /wiederholen:3.");
+                                return o.Fail($"/retry erwartet eine Zahl von 0 bis {JobRunner.MaxRetries}, z. B. /retry:3.");
                             o.Retries = w;
                             o.RetriesGiven = true;
                             break;
-                        case "speichern":
-                            if (string.IsNullOrWhiteSpace(val)) return o.Fail("/speichern erwartet einen Dateinamen, z. B. /speichern:D:\\Aufraeumen.fdel.");
+                        case "save": case "speichern":
+                            if (string.IsNullOrWhiteSpace(val)) return o.Fail("/save erwartet einen Dateinamen, z. B. /save:D:\\Aufraeumen.fdel.");
                             o.SavePath = val.Trim('"');
                             if (!DeleteJob.IsJobFile(o.SavePath)) o.SavePath += DeleteJob.Extension;
                             break;
-                        case "keinprotokoll": o.NoLog = true; break;
-                        case "schreibschutz": case "schreibgeschuetzt": case "schreibgeschützt": o.DeleteReadOnly = true; break;
-                        case "gruppe":
+                        case "nolog": case "keinprotokoll": o.NoLog = true; break;
+                        case "readonly": case "schreibschutz": case "schreibgeschuetzt": case "schreibgeschützt": o.DeleteReadOnly = true; break;
+                        case "batch": case "gruppe":
                             if (!int.TryParse(val, out int g) || g < 16 || g > 1000000)
-                                return o.Fail("/gruppe erwartet eine Zahl von 16 bis 1000000.");
+                                return o.Fail("/batch erwartet eine Zahl von 16 bis 1000000.");
                             o.BatchSize = g;
                             break;
-                        case "methode":
-                            if (!Enum.TryParse(val, true, out DeleteMethod m)) return o.Fail("/methode: NtRelativ, NtBeimSchliessen oder Win32Pfad.");
+                        case "method": case "methode":
+                            if (!Enum.TryParse(val, true, out DeleteMethod m)) return o.Fail("/method: NtRelativ, NtBeimSchliessen oder Win32Pfad.");
                             o.Method = m;
                             break;
-                        case "kontextmenue": case "kontextmenü":
-                            if (string.Equals(val, "ein", StringComparison.OrdinalIgnoreCase)) o.ContextMenu = true;
-                            else if (string.Equals(val, "aus", StringComparison.OrdinalIgnoreCase)) o.ContextMenu = false;
-                            else return o.Fail("/kontextmenue erwartet :ein oder :aus.");
+                        case "contextmenu": case "kontextmenue": case "kontextmenü":
+                            string v = (val ?? "").ToLowerInvariant();
+                            if (v == "on" || v == "ein") o.ContextMenu = true;
+                            else if (v == "off" || v == "aus") o.ContextMenu = false;
+                            else return o.Fail("/contextmenu erwartet :on oder :off.");
                             break;
                         default:
                             return o.Fail($"Unbekannter Schalter „{a}“.");
