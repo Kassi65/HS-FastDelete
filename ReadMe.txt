@@ -1,4 +1,4 @@
-﻿HS-FastDelete 1.1.1
+﻿HS-FastDelete 1.2.0
 ===================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -134,6 +134,11 @@ Webseite: https://hubesoft.de
 
 Versionen
 ---------
+1.2.0  Schreibgeschützte Dateien werden beim endgültigen Löschen standard-
+       mäßig nicht gelöscht und im Protokoll aufgeführt; mitlöschen über
+       Extras bzw. /schreibschutz (auch auf FRITZ!Box-NAS u. a. Samba-
+       Servern). Neue Option "Wiederholen": nach Fehlern bis zu 100 weitere
+       Durchläufe (/wiederholen:n, Vorgabe #Wiederholungen).
 1.1.1  Absturz bei "Markierte entfernen" behoben; direkt ausgewählte Dateien
        zählen beim endgültigen Löschen ihre Größe mit.
 1.1.0  Rückfrage vor dem endgültigen Löschen abschaltbar (Extras, wird
