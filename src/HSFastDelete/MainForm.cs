@@ -668,7 +668,13 @@ namespace HubeSoft.FastDelete
         private void RemoveSelected()
         {
             if (Running || list.SelectedItems.Count == 0) return;
-            foreach (ListViewItem i in list.SelectedItems.Cast<ListViewItem>().ToList()) list.Items.Remove(i);
+            // gesammelt entfernen: erst danach neu zeichnen (sonst zeichnet die Liste je Eintrag zwischendurch)
+            list.BeginUpdate();
+            try
+            {
+                foreach (ListViewItem i in list.SelectedItems.Cast<ListViewItem>().ToList()) list.Items.Remove(i);
+            }
+            finally { list.EndUpdate(); }
             MarkDirty();
             UpdateUi();
         }

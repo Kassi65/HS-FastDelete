@@ -360,7 +360,17 @@ namespace HubeSoft.Design
             base.WndProc(ref m);
             if (m.Msg != WM_PAINT || View != View.Details || Items.Count == 0) return;
 
-            int bottom = Items[Items.Count - 1].Bounds.Bottom;
+            // Beim Entfernen von Einträgen kann Windows neu zeichnen, während die verwaltete Liste und das
+            // Steuerelement noch nicht übereinstimmen – dann fehlt der letzte Eintrag (null bzw. Ausnahme).
+            int bottom;
+            try
+            {
+                ListViewItem last = Items[Items.Count - 1];
+                if (last == null || last.ListView != this) return;
+                bottom = last.Bounds.Bottom;
+            }
+            catch (ArgumentException) { return; }
+            catch (InvalidOperationException) { return; }
             if (bottom >= ClientSize.Height) return;
             using (Graphics g = CreateGraphics())
             using (var brush = new SolidBrush(BackColor))
