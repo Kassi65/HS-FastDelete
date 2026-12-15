@@ -31,6 +31,9 @@ namespace HubeSoft.FastDelete
             "                      Wechseldatenträgern die einzige Möglichkeit.\r\n" +
             "  /ja                 ohne Rückfrage (für Skripte).\r\n" +
             "  /parallel:<n>       so viele Threads, 1-64 (Standard: automatisch).\r\n" +
+            "  /schreibschutz      auch schreibgeschützte Dateien löschen (Schreibschutz\r\n" +
+            "                      aufheben). Ohne diesen Schalter bleiben sie stehen und\r\n" +
+            "                      werden im Protokoll aufgeführt.\r\n" +
             "  /wiederholen:<n>    nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler\r\n" +
             "                      mehr auftreten (0-100, Standard 0).\r\n" +
             "  /ruhig              keine Fortschrittsanzeige, nur das Ergebnis.\r\n" +
@@ -65,6 +68,8 @@ namespace HubeSoft.FastDelete
         public bool NoLog { get; private set; }
         public bool ParallelGiven { get; private set; }
         public bool RetriesGiven { get; private set; }
+        /// <summary>/schreibschutz – schreibgeschützte Dateien mitlöschen.</summary>
+        public bool DeleteReadOnly { get; private set; }
         /// <summary>/wiederholen:n – weitere Durchläufe nach Fehlern.</summary>
         public int Retries { get; private set; }
         public DeleteMode Mode { get; private set; } = DeleteMode.Papierkorb;
@@ -123,6 +128,7 @@ namespace HubeSoft.FastDelete
                             if (!DeleteJob.IsJobFile(o.SavePath)) o.SavePath += DeleteJob.Extension;
                             break;
                         case "keinprotokoll": o.NoLog = true; break;
+                        case "schreibschutz": case "schreibgeschuetzt": case "schreibgeschützt": o.DeleteReadOnly = true; break;
                         case "gruppe":
                             if (!int.TryParse(val, out int g) || g < 16 || g > 1000000)
                                 return o.Fail("/gruppe erwartet eine Zahl von 16 bis 1000000.");

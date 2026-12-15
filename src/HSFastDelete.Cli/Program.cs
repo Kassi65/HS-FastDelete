@@ -161,6 +161,7 @@ namespace HubeSoft.FastDelete.Cli
                     var options = new RunOptions
                     {
                         Mode = job.Mode, Parallel = job.Parallel, Method = o.Method, BatchSize = o.BatchSize, Retries = job.Retries,
+                        DeleteReadOnly = o.DeleteReadOnly,
                         PermanentWithoutBin = false   // ohne Rückfrage nie stillschweigend endgültig
                     };
                     result = JobRunner.Run(job.Paths, options, line, cts.Token);

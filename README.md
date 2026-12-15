@@ -18,6 +18,7 @@ HS-FastDelete (kurz **HS-fDel**) löscht große Ordner mit vielen Dateien um ein
 - **Wiederholen nach Fehlern:** Auf Wunsch bis zu 100 weitere Durchläufe, bis keine Fehler mehr auftreten – z. B. wenn eine Datei kurz gesperrt war oder ein Server zwischendurch nicht antwortet.
 - **Protokoll** nach jedem Löschvorgang: Einträge, Ergebnis, Start, Ende und Dauer, alle Fehler.
 - **Sicher:** Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht – ihr Ziel bleibt unberührt. Laufwerke, Windows-, Programm- und Benutzerordner sind geschützt. Vor dem endgültigen Löschen fragt das Programm nach. Wer das nicht möchte, schaltet die Rückfrage unter *Extras → Vor dem endgültigen Löschen nachfragen* ab; die Wahl wird gemerkt. Ist der Papierkorb gewählt und liegen Elemente auf einem Netzlaufwerk, wird trotzdem immer gefragt.
+- **Schreibschutz wird respektiert:** Schreibgeschützte Dateien (z. B. in `.git\objects`) werden beim endgültigen Löschen standardmäßig **nicht** gelöscht – sie bleiben samt ihren Ordnern stehen, der Eintrag gilt als „teilweise“ (kein Fehler), und das Protokoll listet jede dieser Dateien auf. Wer sie mitlöschen will, schaltet *Extras → Schreibgeschützte Dateien löschen (Schreibschutz aufheben)* ein (wird gemerkt) bzw. nutzt `/schreibschutz`.
 - Helle und dunkle Darstellung (folgt standardmäßig Windows), Windows-Kontrastdesigns
 - Barrierearm: Mindestkontrast nach WCAG 2.1 AA, Schrift folgt der Windows-Textgröße, vollständig per Tastatur bedienbar, Statusmeldungen für Screenreader
 - 64-Bit-Programm, keine Installation von Laufzeitumgebungen nötig
@@ -44,7 +45,7 @@ Der Faktor in Klammern bezieht sich auf den Explorer mit derselben Löschart. Ge
 | zählt vorab alle Dateien (Fortschrittsanzeige, Papierkorb-Größe) | kein Vorab-Zählen beim endgültigen Löschen |
 | ein Thread | mehrere Threads, bevorzugt in verschiedenen Ordnern |
 | öffnet jede Datei über den vollständigen Pfad | öffnet jeden Ordner **einmal** und löscht die Dateien relativ zu diesem Ordner (`NtOpenFile` mit `RootDirectory`) – Windows muss den Pfad nicht für jede Datei neu auflösen |
-| klassisches Löschen (Datei verschwindet erst nach dem Schließen aller Handles) | POSIX-Löschen (`FileDispositionInformationEx`): Der Name verschwindet sofort, schreibgeschützte Dateien ohne Zusatzschritt (auf Netzlaufwerken wird der Schreibschutz bei Bedarf vorher aufgehoben) |
+| klassisches Löschen (Datei verschwindet erst nach dem Schließen aller Handles) | POSIX-Löschen (`FileDispositionInformationEx`): Der Name verschwindet sofort – auch schreibgeschützte Dateien ohne Zusatzschritt, wenn sie mitgelöscht werden sollen |
 | Papierkorb: zählt und prüft jede Datei einzeln | Papierkorb: Größe parallel ermitteln, Element auf dem Laufwerk direkt in den Papierkorb umbenennen – „Wiederherstellen“ funktioniert wie gewohnt |
 
 ## Bedienung
@@ -81,7 +82,7 @@ D:\Temp\*.tmp
 
 ### Protokoll
 
-Nach jedem Löschvorgang (Fenster und Befehlszeile) entsteht ein Protokoll unter `%LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle` – mit Vorgabe, Löschart, Start, Ende, Dauer, jedem Eintrag samt Ergebnis, der Zusammenfassung und allen Fehlern. Aufbewahrt werden die letzten 200 Protokolle.
+Nach jedem Löschvorgang (Fenster und Befehlszeile) entsteht ein Protokoll unter `%LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle` – mit Vorgabe, Löschart, Start, Ende, Dauer, jedem Eintrag samt Ergebnis, der Zusammenfassung, allen Fehlern und allen schreibgeschützten Dateien (stehen gelassen bzw. Schreibschutz aufgehoben). Aufbewahrt werden die letzten 200 Protokolle.
 
 ### Befehlszeile
 
@@ -97,6 +98,7 @@ HS-fDel.exe /kontextmenue:ein | /kontextmenue:aus
 | `/endgueltig` | endgültig löschen (fragt j/n, außer mit `/ja`) |
 | `/ja` | ohne Rückfrage, für Skripte |
 | `/parallel:<n>` | Anzahl Threads 1–64 (Standard: automatisch) |
+| `/schreibschutz` | auch schreibgeschützte Dateien löschen (Schreibschutz aufheben); ohne den Schalter bleiben sie stehen und stehen im Protokoll |
 | `/wiederholen:<n>` | nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler mehr auftreten (0–100, Standard 0) |
 | `/ruhig` | nur das Ergebnis ausgeben |
 | `/speichern:<Datei.fdel>` | Pfade und Optionen als Vorgabe speichern, ohne zu löschen |

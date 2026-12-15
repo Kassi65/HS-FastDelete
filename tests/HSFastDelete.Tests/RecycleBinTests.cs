@@ -24,10 +24,10 @@ namespace HubeSoft.FastDelete.Tests
                     byte[] b = File.ReadAllBytes(i);
                     if (b.Length < 30 || !Encoding.Unicode.GetString(b, 28, b.Length - 30).StartsWith(root, StringComparison.OrdinalIgnoreCase)) continue;
                     string r = Path.Combine(bin, "$R" + Path.GetFileName(i).Substring(2));
-                    DeleteEngine.Run(new[] { r }, new DeleteOptions(), null, CancellationToken.None);
+                    DeleteEngine.Run(new[] { r }, new DeleteOptions { DeleteReadOnly = true }, null, CancellationToken.None);
                     File.Delete(i);
                 }
-            if (Directory.Exists(root)) DeleteEngine.Run(new[] { root }, new DeleteOptions(), null, CancellationToken.None);
+            if (Directory.Exists(root)) DeleteEngine.Run(new[] { root }, new DeleteOptions { DeleteReadOnly = true }, null, CancellationToken.None);
         }
 
         [Fact]

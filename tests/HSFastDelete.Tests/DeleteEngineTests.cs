@@ -17,7 +17,7 @@ namespace HubeSoft.FastDelete.Tests
         public void Dispose()
         {
             // auch Reste nach fehlgeschlagenen Tests entfernen (Schreibschutz, lange Pfade)
-            if (Directory.Exists(root)) DeleteEngine.Run(new[] { root }, new DeleteOptions(), null, CancellationToken.None);
+            if (Directory.Exists(root)) DeleteEngine.Run(new[] { root }, new DeleteOptions { DeleteReadOnly = true }, null, CancellationToken.None);
         }
 
         private string Tree(string name, int dirs = 3, int filesPerDir = 20)
@@ -77,9 +77,30 @@ namespace HubeSoft.FastDelete.Tests
             File.SetAttributes(f, FileAttributes.ReadOnly | FileAttributes.Hidden | FileAttributes.System);
             var di = new DirectoryInfo(Path.Combine(top, "ebene0", "ebene1"));
             di.Attributes |= FileAttributes.ReadOnly | FileAttributes.Hidden;
-            DeleteResult r = Run(top);
+            DeleteResult r = DeleteEngine.Run(new[] { top }, new DeleteOptions { DeleteReadOnly = true }, null, CancellationToken.None);
             Assert.Equal(0, r.ExitCode);
             Assert.False(Directory.Exists(top));
+            Assert.Contains(r.ReadOnlyFiles, x => x.Path == f && x.Deleted);
+        }
+
+        [Fact]
+        public void Schreibgeschuetzte_Dateien_bleiben_standardmaessig_stehen()
+        {
+            string top = Tree("ro_bleibt", dirs: 2, filesPerDir: 3);
+            string f = Path.Combine(top, "ebene0", "datei1.txt");
+            File.SetAttributes(f, FileAttributes.ReadOnly);
+            string einzeln = Path.Combine(root, "einzeln_ro.txt");
+            File.WriteAllText(einzeln, "x");
+            File.SetAttributes(einzeln, FileAttributes.ReadOnly);
+
+            DeleteResult r = Run(top, einzeln);
+            Assert.Equal(0, r.ExitCode);                       // kein Fehler – gewollt
+            Assert.True(File.Exists(f));
+            Assert.True(File.Exists(einzeln));
+            Assert.False(Directory.Exists(Path.Combine(top, "ebene0", "ebene1")));   // Rest gelöscht
+            Assert.Equal(2, r.ReadOnlyCount);
+            Assert.All(r.ReadOnlyFiles, x => Assert.False(x.Deleted));
+            Assert.All(r.Items, i => { Assert.False(i.Deleted); Assert.Null(i.Error); Assert.Equal(1, i.ReadOnlyKept); });
         }
 
         [Fact]

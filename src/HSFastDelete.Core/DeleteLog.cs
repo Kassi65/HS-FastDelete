@@ -45,6 +45,8 @@ namespace HubeSoft.FastDelete
             Line(sb, "Vorgabe", jobPath ?? "(keine)");
             Line(sb, "Aufruf", origin);
             Line(sb, "Löschart", r.Mode == DeleteMode.Endgueltig ? "endgültig löschen" : "in den Papierkorb");
+            if (r.AnyPermanent || r.Mode == DeleteMode.Endgueltig)
+                Line(sb, "Schreibschutz", r.DeleteReadOnly ? "aufheben und Dateien löschen" : "schreibgeschützte Dateien nicht löschen");
             Line(sb, "Gestartet", r.Start.ToString("dd.MM.yyyy HH:mm:ss", Format.De));
             Line(sb, "Beendet", r.End.ToString("dd.MM.yyyy HH:mm:ss", Format.De));
             Line(sb, "Dauer", Format.Duration(r.Elapsed));
@@ -74,6 +76,25 @@ namespace HubeSoft.FastDelete
                 foreach (DeleteError e in r.Errors)
                     sb.Append("  ").Append(e.Path).Append("\r\n    ").Append(e.Message.Trim()).Append("\r\n");
             }
+
+            if (r.ReadOnlyCount > 0)
+            {
+                sb.Append("\r\n").Append($"Schreibgeschützte Dateien ({Format.N(r.ReadOnlyCount)}");
+                if (r.ReadOnlyCount > r.ReadOnlyFiles.Count) sb.Append($", die ersten {Format.N(r.ReadOnlyFiles.Count)}");
+                sb.Append("):\r\n");
+                var kept = r.ReadOnlyFiles.Where(f => !f.Deleted).Select(f => f.Path).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
+                var deleted = r.ReadOnlyFiles.Where(f => f.Deleted).Select(f => f.Path).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
+                if (kept.Count > 0)
+                {
+                    sb.Append("  nicht gelöscht (mitlöschen: Extras > Schreibgeschützte Dateien löschen bzw. /schreibschutz):\r\n");
+                    foreach (string p in kept) sb.Append("    ").Append(p).Append("\r\n");
+                }
+                if (deleted.Count > 0)
+                {
+                    sb.Append("  Schreibschutz aufgehoben und gelöscht:\r\n");
+                    foreach (string p in deleted) sb.Append("    ").Append(p).Append("\r\n");
+                }
+            }
             return sb.ToString();
         }
 
@@ -84,12 +105,13 @@ namespace HubeSoft.FastDelete
                 case EntryStatus.Erledigt: return "erledigt";
                 case EntryStatus.Uebersprungen: return "übersprungen";
                 case EntryStatus.Abgebrochen: return "abgebrochen";
+                case EntryStatus.Teilweise: return "teilweise";
                 default: return "Fehler";
             }
         }
 
         private static void Line(StringBuilder sb, string label, string value) =>
-            sb.Append((label + ":").PadRight(12)).Append(value).Append("\r\n");
+            sb.Append((label + ":").PadRight(15)).Append(value).Append("\r\n");
 
         /// <summary>Neuestes Protokoll (oder null).</summary>
         public static string Latest(string folder = null)

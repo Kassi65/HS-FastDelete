@@ -6,7 +6,8 @@ using System.Threading;
 namespace HubeSoft.FastDelete
 {
     /// <summary>Ergebnisart je Eintrag (passt zu den Statusfarben der Oberfläche).</summary>
-    public enum EntryStatus { Erledigt, Uebersprungen, Fehler, Abgebrochen }
+    /// <remarks>Teilweise = gelöscht bis auf schreibgeschützte Dateien (gewollt, kein Fehler).</remarks>
+    public enum EntryStatus { Erledigt, Uebersprungen, Fehler, Abgebrochen, Teilweise }
 
     /// <summary>Ergebnis eines Eintrags, so wie er im Fenster bzw. in der Vorgabe steht (ggf. mit Platzhaltern).</summary>
     public sealed class EntryResult
@@ -19,6 +20,8 @@ namespace HubeSoft.FastDelete
         public List<string> Paths { get; } = new List<string>();
         /// <summary>Fehler beim Löschen selbst (ein weiterer Durchlauf kann helfen) – nicht z. B. „geschützt“.</summary>
         public bool Retryable { get; internal set; }
+        /// <summary>Stehen gelassene schreibgeschützte Dateien (Status <see cref="EntryStatus.Teilweise"/>).</summary>
+        public int ReadOnlyKept { get; internal set; }
     }
 
     public sealed class RunOptions
@@ -35,6 +38,8 @@ namespace HubeSoft.FastDelete
         public int Retries { get; set; }
         /// <summary>Pause vor jedem weiteren Durchlauf.</summary>
         public int RetryPauseMs { get; set; } = 1000;
+        /// <summary>Schreibgeschützte Dateien endgültig löschen (Schreibschutz aufheben); Standard: stehen lassen.</summary>
+        public bool DeleteReadOnly { get; set; }
     }
 
     /// <summary>Zwischenstand eines Laufs (Papierkorb- und Löschphase zusammengefasst).</summary>
@@ -69,6 +74,13 @@ namespace HubeSoft.FastDelete
         public int Threads { get; set; }
         public List<DeleteError> Errors { get; } = new List<DeleteError>();
         public long ErrorCount { get; set; }
+        /// <summary>Schreibgeschützte Dateien beim endgültigen Löschen (gelöscht oder stehen gelassen).</summary>
+        public List<ReadOnlyFile> ReadOnlyFiles { get; } = new List<ReadOnlyFile>();
+        public long ReadOnlyCount { get; set; }
+        /// <summary>Stehen gelassene schreibgeschützte Dateien (nach dem letzten Durchlauf).</summary>
+        public long ReadOnlyKeptCount { get; set; }
+        /// <summary>War „schreibgeschützte Dateien löschen“ eingeschaltet?</summary>
+        public bool DeleteReadOnly { get; set; }
         public bool Canceled { get; set; }
         public DateTime Start { get; set; }
         public DateTime End { get; set; }
@@ -87,6 +99,8 @@ namespace HubeSoft.FastDelete
             if (Recycled > 0) parts.Add($"{Format.N(Recycled)} {(Recycled == 1 ? "Element" : "Elemente")} in den Papierkorb verschoben");
             if (AnyPermanent)
                 parts.Add($"{Format.N(Files)} {(Files == 1 ? "Datei" : "Dateien")} und {Format.N(Folders)} Ordner endgültig gelöscht ({Format.Bytes(Bytes)})");
+            if (ReadOnlyKeptCount > 0)
+                parts.Add($"{Format.N(ReadOnlyKeptCount)} schreibgeschützte {(ReadOnlyKeptCount == 1 ? "Datei" : "Dateien")} nicht gelöscht");
             int skipped = Entries.Count(e => e.Status == EntryStatus.Uebersprungen);
             if (skipped > 0) parts.Add($"{skipped} {(skipped == 1 ? "Eintrag" : "Einträge")} nicht vorhanden");
             long errors = Math.Max(ErrorCount, Entries.Count(e => e.Status == EntryStatus.Fehler));
@@ -135,6 +149,7 @@ namespace HubeSoft.FastDelete
                 total.Errors.Clear();
                 total.Errors.AddRange(next.Errors);
                 total.ErrorCount = next.ErrorCount;
+                MergeReadOnly(total, next, o.DeleteReadOnly);
                 total.Canceled = next.Canceled;
                 for (int i = 0; i < retry.Count; i++)
                 {
@@ -156,6 +171,18 @@ namespace HubeSoft.FastDelete
             return total;
         }
 
+        /// <summary>Schreibgeschützte Dateien zweier Durchläufe zusammenführen (gleicher Pfad: letzter Stand zählt).</summary>
+        private static void MergeReadOnly(RunResult total, RunResult next, bool deleteReadOnly)
+        {
+            var byPath = new Dictionary<string, ReadOnlyFile>(StringComparer.OrdinalIgnoreCase);
+            foreach (ReadOnlyFile f in total.ReadOnlyFiles.Concat(next.ReadOnlyFiles)) byPath[f.Path] = f;
+            total.ReadOnlyFiles.Clear();
+            total.ReadOnlyFiles.AddRange(byPath.Values);
+            total.ReadOnlyCount = Math.Max(byPath.Count, Math.Max(total.ReadOnlyCount, next.ReadOnlyCount));
+            // ohne Option bleiben alle schreibgeschützten Dateien stehen, mit Option keine
+            total.ReadOnlyKeptCount = deleteReadOnly ? 0 : total.ReadOnlyCount;
+        }
+
         private static long ErrorsOf(RunResult r) => Math.Max(r.ErrorCount, r.Entries.Count(e => e.Status == EntryStatus.Fehler));
 
         private static IProgress<RunProgress> ForPass(IProgress<RunProgress> progress, int pass) =>
@@ -163,7 +190,7 @@ namespace HubeSoft.FastDelete
 
         private static RunResult RunPass(IReadOnlyList<string> entries, RunOptions o, IProgress<RunProgress> progress, CancellationToken cancel)
         {
-            var result = new RunResult { Mode = o.Mode, Start = DateTime.Now };
+            var result = new RunResult { Mode = o.Mode, Start = DateTime.Now, DeleteReadOnly = o.DeleteReadOnly };
             var owners = new Dictionary<string, EntryResult>(StringComparer.OrdinalIgnoreCase);   // Pfad → Eintrag
 
             // 1. Einträge auflösen und prüfen
@@ -232,7 +259,7 @@ namespace HubeSoft.FastDelete
                     Files = x.Files, Folders = x.Folders, Bytes = x.Bytes, Errors = x.Errors, Found = x.Found,
                     ItemsDone = x.ItemsDone, ItemsTotal = x.ItemsTotal, Current = x.Current, Elapsed = x.Elapsed
                 }));
-                var options = new DeleteOptions { Parallel = o.Parallel, Method = o.Method, BatchSize = o.BatchSize };
+                var options = new DeleteOptions { Parallel = o.Parallel, Method = o.Method, BatchSize = o.BatchSize, DeleteReadOnly = o.DeleteReadOnly };
                 DeleteResult r = DeleteEngine.Run(permanent, options, p, cancel);
                 Take(result, r, itemResults);
                 result.Files = r.Files;
@@ -240,6 +267,9 @@ namespace HubeSoft.FastDelete
                 result.Bytes = r.Bytes;
                 result.Threads = r.Threads;
                 result.AnyPermanent = true;
+                result.ReadOnlyFiles.AddRange(r.ReadOnlyFiles);
+                result.ReadOnlyCount = r.ReadOnlyCount;
+                result.ReadOnlyKeptCount = o.DeleteReadOnly ? 0 : r.ReadOnlyCount;
             }
             result.Canceled = cancel.IsCancellationRequested;
 
@@ -247,7 +277,7 @@ namespace HubeSoft.FastDelete
             foreach (EntryResult er in result.Entries)
             {
                 if (er.Status == EntryStatus.Uebersprungen || er.Paths.Count == 0) { if (er.Text == null) Fail(er, "nichts gelöscht"); continue; }
-                int ok = 0, bin = 0;
+                int ok = 0, bin = 0, kept = 0;
                 string error = null;
                 bool canceled = false;
                 foreach (string p in er.Paths)
@@ -257,6 +287,7 @@ namespace HubeSoft.FastDelete
                     {
                         if (ir.Deleted) { ok++; if (recycledPaths.Contains(root)) bin++; }
                         else if (ir.Error == "abgebrochen") canceled = true;
+                        else if (ir.Error == null && ir.ReadOnlyKept > 0) kept += ir.ReadOnlyKept;
                         else error = error ?? ir.Error;
                     }
                     else if (result.Canceled) canceled = true;
@@ -265,6 +296,12 @@ namespace HubeSoft.FastDelete
                 if (er.Status == EntryStatus.Fehler && ok == 0) continue;   // z. B. kein Papierkorb, geschützt
                 if (error != null) { Fail(er, error); er.Retryable = true; }
                 else if (canceled) { er.Status = EntryStatus.Abgebrochen; er.Text = "abgebrochen"; }
+                else if (kept > 0)
+                {
+                    er.Status = EntryStatus.Teilweise;
+                    er.ReadOnlyKept = kept;
+                    er.Text = $"{Format.N(kept)} schreibgeschützte {(kept == 1 ? "Datei" : "Dateien")} nicht gelöscht";
+                }
                 else
                 {
                     er.Status = EntryStatus.Erledigt;

@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -32,6 +33,21 @@ namespace HubeSoft.FastDelete
 
         /// <summary>Wartezeit vor dem einen erneuten Versuch bei gesperrten Dateien.</summary>
         public int RetryDelayMs { get; set; } = 150;
+
+        /// <summary>
+        /// Schreibgeschützte Dateien löschen (Schreibschutz aufheben). Standard: nein – sie bleiben
+        /// samt ihren Ordnern stehen und werden in <see cref="DeleteResult.ReadOnlyFiles"/> gemeldet.
+        /// </summary>
+        public bool DeleteReadOnly { get; set; }
+    }
+
+    /// <summary>Schreibgeschützte Datei, auf die ein Lauf gestoßen ist.</summary>
+    public sealed class ReadOnlyFile
+    {
+        public ReadOnlyFile(string path, bool deleted) { Path = path; Deleted = deleted; }
+        public string Path { get; }
+        /// <summary>true = Schreibschutz aufgehoben und gelöscht, false = stehen gelassen.</summary>
+        public bool Deleted { get; }
     }
 
     /// <summary>Zwischenstand, gedrosselt etwa zehnmal je Sekunde.</summary>
@@ -69,6 +85,9 @@ namespace HubeSoft.FastDelete
         public bool Deleted { get; internal set; }
         /// <summary>Kurzer Fehlertext, falls das Element (ganz oder teilweise) nicht gelöscht wurde.</summary>
         public string Error { get; internal set; }
+        /// <summary>Darin stehen gelassene schreibgeschützte Dateien (ist das der einzige Grund, bleibt <see cref="Error"/> leer).</summary>
+        public int ReadOnlyKept => readOnlyKept;
+        internal int readOnlyKept;
     }
 
     public sealed class DeleteResult
@@ -84,6 +103,11 @@ namespace HubeSoft.FastDelete
         public List<ItemResult> Items { get; } = new List<ItemResult>();
         /// <summary>Wie viele Fehler insgesamt (die Liste ist auf <see cref="DeleteEngine.MaxErrorsKept"/> begrenzt).</summary>
         public long ErrorCount { get; set; }
+
+        /// <summary>Schreibgeschützte Dateien (gelöscht oder stehen gelassen), höchstens <see cref="DeleteEngine.MaxReadOnlyKept"/>.</summary>
+        public List<ReadOnlyFile> ReadOnlyFiles { get; } = new List<ReadOnlyFile>();
+        /// <summary>Wie viele schreibgeschützte Dateien insgesamt.</summary>
+        public long ReadOnlyCount { get; set; }
 
         /// <summary>0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen.</summary>
         public int ExitCode => Canceled ? 2 : ErrorCount > 0 ? 1 : 0;
@@ -105,6 +129,7 @@ namespace HubeSoft.FastDelete
     public static class DeleteEngine
     {
         public const int MaxErrorsKept = 1000;
+        public const int MaxReadOnlyKept = 5000;
 
         /// <summary>Löscht alle Pfade endgültig. Synchron – die Oberfläche ruft es per Task.Run.</summary>
         public static DeleteResult Run(IReadOnlyList<string> paths, DeleteOptions options, IProgress<DeleteProgress> progress,
@@ -151,6 +176,8 @@ namespace HubeSoft.FastDelete
             private readonly Stack<WorkItem> stack = new Stack<WorkItem>();
             private readonly ConcurrentBag<DirNode> allNodes = new ConcurrentBag<DirNode>();
             private readonly List<DeleteError> errors = new List<DeleteError>();
+            private readonly List<ReadOnlyFile> readOnlyFiles = new List<ReadOnlyFile>();
+            private long readOnlyCount;
             private int active, itemsDone;
             private int limit = int.MaxValue;        // gleichzeitig arbeitende Threads; sinkt, wenn der Server überlastet ist
             private readonly int itemsTotal;
@@ -201,11 +228,44 @@ namespace HubeSoft.FastDelete
                 result.Elapsed = watch.Elapsed;
                 result.Threads = degree;
                 lock (errors) result.Errors.AddRange(errors);
+                lock (readOnlyFiles) result.ReadOnlyFiles.AddRange(readOnlyFiles);
+                result.ReadOnlyCount = readOnlyCount;
                 foreach (ItemResult i in result.Items)
                     if (!i.Deleted && i.Error == null)
+                    {
+                        // blieb nur wegen schreibgeschützter Dateien stehen? Dann kein Fehler.
+                        if (!result.Canceled && i.ReadOnlyKept > 0 && !HasErrorsUnder(i.Path, result)) continue;
                         i.Error = result.Canceled ? "abgebrochen" : "nicht vollständig gelöscht";
+                    }
                 Report(progress);
                 return result;
+            }
+
+            private static bool HasErrorsUnder(string path, DeleteResult r)
+            {
+                if (r.ErrorCount > r.Errors.Count) return true;   // Liste gekürzt – vorsichtshalber ja
+                string full;
+                try { full = PathRules.Normalize(path); } catch { return true; }
+                return r.Errors.Any(e => e.Path.Equals(full, StringComparison.OrdinalIgnoreCase)
+                                         || e.Path.StartsWith(full.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase));
+            }
+
+            /// <summary>Merkt eine schreibgeschützte Datei fürs Protokoll.</summary>
+            private void NoteReadOnly(string path, bool deleted)
+            {
+                Interlocked.Increment(ref readOnlyCount);
+                lock (readOnlyFiles)
+                    if (readOnlyFiles.Count < MaxReadOnlyKept) readOnlyFiles.Add(new ReadOnlyFile(path, deleted));
+            }
+
+            /// <summary>Schreibgeschützte Datei bleibt stehen: Ordner bleibt, Wurzel zählt mit – kein Fehler.</summary>
+            private void KeepReadOnly(DirNode node, string path)
+            {
+                NoteReadOnly(path, false);
+                node.Failed = true;
+                DirNode root = node;
+                while (root.Parent != null) root = root.Parent;
+                if (root.Item != null) Interlocked.Increment(ref root.Item.readOnlyKept);
             }
 
             private void Report(IProgress<DeleteProgress> progress)
@@ -249,10 +309,18 @@ namespace HubeSoft.FastDelete
                     try { size = new FileInfo(PathRules.LongPath(full)).Length; }
                     catch { /* Größe nur für die Anzeige */ }
                     uint attr = Kernel32.GetFileAttributes(PathRules.LongPath(full));
-                    bool readOnly = attr != Kernel32.InvalidFileAttributes && (attr & Nt.AttrReadOnly) != 0;
-                    st = DeleteByName(IntPtr.Zero, nt, false, readOnly);
+                    bool isReadOnly = attr != Kernel32.InvalidFileAttributes && (attr & Nt.AttrReadOnly) != 0;
+                    if (isReadOnly && !options.DeleteReadOnly)
+                    {
+                        NoteReadOnly(full, false);
+                        Interlocked.Increment(ref item.readOnlyKept);
+                        Interlocked.Increment(ref itemsDone);
+                        return;
+                    }
+                    st = DeleteByName(IntPtr.Zero, nt, false, isReadOnly);
                     if (st == 0)
                     {
+                        if (isReadOnly) NoteReadOnly(full, true);
                         Interlocked.Increment(ref files);
                         Interlocked.Add(ref bytes, size);
                         item.Deleted = true;
@@ -546,7 +614,12 @@ namespace HubeSoft.FastDelete
                         if (cancel.IsCancellationRequested) { node.Failed = true; return; }
                         FileEntry f = w.Files[i];
                         bool dirLink = (f.Attributes & Nt.AttrDirectory) != 0;
-                        bool readOnly = (f.Attributes & Nt.AttrReadOnly) != 0;
+                        bool readOnly = (f.Attributes & Nt.AttrReadOnly) != 0 && !dirLink;
+                        if (readOnly && !options.DeleteReadOnly)
+                        {
+                            KeepReadOnly(node, node.Path + "\\" + f.Name);
+                            continue;
+                        }
                         int st = options.Method == DeleteMethod.Win32Pfad
                             ? DeleteWin32(node.Path + "\\" + f.Name, dirLink)
                             : DeleteByName(node.Handle, f.Name, dirLink, readOnly);
@@ -561,6 +634,7 @@ namespace HubeSoft.FastDelete
                                 : DeleteByName(node.Handle, f.Name, dirLink, readOnly);
                         if (st == 0 || st == Nt.StatusObjectNameNotFound)
                         {
+                            if (readOnly && st == 0) NoteReadOnly(node.Path + "\\" + f.Name, true);
                             if (dirLink) Interlocked.Increment(ref folders);
                             else
                             {

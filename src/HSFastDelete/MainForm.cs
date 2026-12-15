@@ -49,6 +49,7 @@ namespace HubeSoft.FastDelete
         private readonly ToolStripMenuItem mnuExit = new ToolStripMenuItem("&Beenden");
         private readonly ToolStripMenuItem mnuExtras = new ToolStripMenuItem("E&xtras");
         private readonly ToolStripMenuItem mnuConfirm = new ToolStripMenuItem("Vor dem endgültigen Löschen &nachfragen") { CheckOnClick = true };
+        private readonly ToolStripMenuItem mnuReadOnly = new ToolStripMenuItem("&Schreibgeschützte Dateien löschen (Schreibschutz aufheben)") { CheckOnClick = true };
         private readonly ToolStripMenuItem mnuExplorer = new ToolStripMenuItem("Im &Explorer-Kontextmenü eintragen");
         private readonly ToolStripMenuItem mnuTask = new ToolStripMenuItem("Aufruf für die &Aufgabenplanung kopieren");
         private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem("&Hilfe");
@@ -151,7 +152,7 @@ namespace HubeSoft.FastDelete
                 mnuAddFiles, mnuAddFolders, mnuClear, new ToolStripSeparator(),
                 mnuLogFolder, new ToolStripSeparator(), mnuExit
             });
-            mnuExtras.DropDownItems.AddRange(new ToolStripItem[] { mnuConfirm, new ToolStripSeparator(), mnuExplorer, mnuTask });
+            mnuExtras.DropDownItems.AddRange(new ToolStripItem[] { mnuConfirm, mnuReadOnly, new ToolStripSeparator(), mnuExplorer, mnuTask });
             mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCli, new ToolStripSeparator(), mnuWebsite, new ToolStripSeparator(), mnuAbout });
             menu.Items.AddRange(new ToolStripItem[] { mnuFile, CreateThemeMenu(), mnuExtras, mnuHelp });
             menu.Font = Font;
@@ -390,6 +391,14 @@ namespace HubeSoft.FastDelete
                 SetStatus(lblStatus, mnuConfirm.Checked
                     ? "Vor dem endgültigen Löschen wird wieder nachgefragt."
                     : "Endgültiges Löschen startet ab jetzt ohne Rückfrage.", announce: true);
+            };
+            mnuReadOnly.Checked = Settings.LoadDeleteReadOnly();
+            mnuReadOnly.CheckedChanged += (s, e) =>
+            {
+                Settings.SaveDeleteReadOnly(mnuReadOnly.Checked);
+                SetStatus(lblStatus, mnuReadOnly.Checked
+                    ? "Schreibgeschützte Dateien werden beim endgültigen Löschen mitgelöscht (Schreibschutz wird aufgehoben)."
+                    : "Schreibgeschützte Dateien bleiben beim endgültigen Löschen stehen und stehen im Protokoll.", announce: true);
             };
             mnuExplorer.Click += (s, e) => ToggleExplorer();
             mnuTask.Click += (s, e) => CopyTaskCommand();
@@ -776,7 +785,8 @@ namespace HubeSoft.FastDelete
                 Parallel = ParallelValues[Math.Max(0, cmbParallel.SelectedIndex)],
                 Owner = Handle,
                 PermanentWithoutBin = permanentWithoutBin,
-                Retries = (int)numRetries.Value
+                Retries = (int)numRetries.Value,
+                DeleteReadOnly = mnuReadOnly.Checked
             };
             string[] entries = items.Select(i => ((Entry)i.Tag).Path).ToArray();
             CancellationToken token = cts.Token;
@@ -850,6 +860,7 @@ namespace HubeSoft.FastDelete
                 case EntryStatus.Erledigt: return StatusKind.Ok;
                 case EntryStatus.Uebersprungen: return StatusKind.Skipped;
                 case EntryStatus.Abgebrochen: return StatusKind.Canceled;
+                case EntryStatus.Teilweise: return StatusKind.Canceled;
                 default: return StatusKind.Error;
             }
         }

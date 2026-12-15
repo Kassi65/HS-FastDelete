@@ -16,7 +16,7 @@ namespace HubeSoft.FastDelete.Tests
 
         public void Dispose()
         {
-            if (Directory.Exists(root)) DeleteEngine.Run(new[] { root }, new DeleteOptions(), null, CancellationToken.None);
+            if (Directory.Exists(root)) DeleteEngine.Run(new[] { root }, new DeleteOptions { DeleteReadOnly = true }, null, CancellationToken.None);
         }
 
         private static RunResult Run(DeleteMode mode, params string[] entries) =>
@@ -113,6 +113,46 @@ namespace HubeSoft.FastDelete.Tests
             Assert.Equal(1, r.ExitCode);
             Assert.Equal(1, r.Passes);
             Assert.True(r.Entries[0].Retryable);
+        }
+
+        [Fact]
+        public void Schreibgeschuetzt_ist_teilweise_ohne_Fehler_und_steht_im_Protokoll()
+        {
+            string dir = Path.Combine(root, "git");
+            Directory.CreateDirectory(Path.Combine(dir, "objects"));
+            string ro = Path.Combine(dir, "objects", "ab12");
+            File.WriteAllText(ro, "x");
+            File.SetAttributes(ro, FileAttributes.ReadOnly);
+            File.WriteAllText(Path.Combine(dir, "HEAD"), "y");
+
+            RunResult r = JobRunner.Run(new[] { dir }, new RunOptions { Mode = DeleteMode.Endgueltig, Retries = 5, RetryPauseMs = 0 },
+                null, CancellationToken.None);
+            Assert.Equal(0, r.ExitCode);
+            Assert.Equal(1, r.Passes);                          // nichts zu wiederholen
+            Assert.Equal(EntryStatus.Teilweise, r.Entries[0].Status);
+            Assert.Equal("1 schreibgeschützte Datei nicht gelöscht", r.Entries[0].Text);
+            Assert.Contains("1 schreibgeschützte Datei nicht gelöscht", r.Summary());
+            Assert.True(File.Exists(ro));
+            string log = DeleteLog.Text(r, "Test", null);
+            Assert.Contains("[teilweise]", log);
+            Assert.Contains("Schreibgeschützte Dateien (1)", log);
+            Assert.Contains(ro, log);
+
+            // mit Option: Schreibschutz aufheben und löschen
+            r = JobRunner.Run(new[] { dir }, new RunOptions { Mode = DeleteMode.Endgueltig, DeleteReadOnly = true }, null, CancellationToken.None);
+            Assert.Equal(0, r.ExitCode);
+            Assert.Equal(EntryStatus.Erledigt, r.Entries[0].Status);
+            Assert.False(Directory.Exists(dir));
+            log = DeleteLog.Text(r, "Test", null);
+            Assert.Contains("Schreibschutz aufgehoben und gelöscht", log);
+            Assert.Contains(ro, log);
+        }
+
+        [Fact]
+        public void Befehlszeile_Schreibschutz()
+        {
+            Assert.False(CliOptions.Parse(new[] { @"D:\x" }).DeleteReadOnly);
+            Assert.True(CliOptions.Parse(new[] { @"D:\x", "/schreibschutz" }).DeleteReadOnly);
         }
 
         [Fact]

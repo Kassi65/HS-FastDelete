@@ -44,6 +44,13 @@ namespace HubeSoft.FastDelete
 
         public static void SaveRetries(int n) => Set(RetriesKey, n.ToString());
 
+        private const string ReadOnlyKey = "SchreibschutzAufheben";
+
+        /// <summary>Schreibgeschützte Dateien löschen (Standard: nein, sie bleiben stehen).</summary>
+        public static bool LoadDeleteReadOnly() => Get(ReadOnlyKey) == "1";
+
+        public static void SaveDeleteReadOnly(bool on) => Set(ReadOnlyKey, on ? "1" : "0");
+
         private const string ConfirmKey = "Rueckfrage";
 
         /// <summary>Vor dem endgültigen Löschen nachfragen (Standard: ja).</summary>

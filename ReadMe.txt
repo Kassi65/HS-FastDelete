@@ -42,6 +42,15 @@ Bedienung
    gefragt. "Abbrechen" stoppt sofort; bereits Gelöschtes bleibt gelöscht.
 4. "Protokoll anzeigen" öffnet das Protokoll des Löschvorgangs.
 
+Schreibgeschützte Dateien:
+  Beim endgültigen Löschen werden schreibgeschützte Dateien (z. B. in
+  .git\objects) standardmäßig NICHT gelöscht. Sie bleiben samt ihren
+  Ordnern stehen; der Eintrag gilt als "teilweise" (kein Fehler), und das
+  Protokoll listet jede dieser Dateien auf. Mitlöschen: Extras >
+  "Schreibgeschützte Dateien löschen (Schreibschutz aufheben)" (wird
+  gemerkt) bzw. in der Befehlszeile /schreibschutz. Beim Verschieben in
+  den Papierkorb gilt das nicht - dort lässt sich alles wiederherstellen.
+
 Vorgaben (*.fdel) für wiederkehrende Löschvorgänge:
   "Datei > Vorgabe speichern" speichert die Liste mit Löschart, Threads,
   Wiederholungen und "Fenster schließen". Beim nächsten normalen Start erscheint die zuletzt
@@ -57,7 +66,7 @@ Vorgaben (*.fdel) für wiederkehrende Löschvorgänge:
 
 Protokoll:
   Nach jedem Löschvorgang entsteht ein Protokoll (Einträge, Ergebnis,
-  Start, Ende, Dauer, Fehler) unter
+  Start, Ende, Dauer, Fehler, schreibgeschützte Dateien) unter
   %LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle
   Die letzten 200 Protokolle werden aufbewahrt.
 
@@ -73,7 +82,8 @@ Befehlszeile (ohne Fenster, z. B. für Skripte):
               [/parallel:<n>] [/ruhig]
   HS-fDel.exe <Vorgabe.fdel> [/ja] [/ruhig]
   HS-fDel.exe /kontextmenue:ein | /kontextmenue:aus
-  Weitere Schalter: /wiederholen:<n> (nach Fehlern bis zu n weitere
+  Weitere Schalter: /schreibschutz (schreibgeschützte Dateien mitlöschen),
+  /wiederholen:<n> (nach Fehlern bis zu n weitere
   Durchläufe, 0-100), /speichern:<Datei.fdel> (Vorgabe anlegen, ohne zu
   löschen), /keinprotokoll.
   Beispiele:
