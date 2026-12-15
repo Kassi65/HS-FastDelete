@@ -2,6 +2,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 
@@ -243,9 +244,18 @@ namespace HubeSoft.FastDelete
                         Nt.FileDirectoryFile | Nt.FileSynchronousIoNonAlert | Nt.FileOpenReparsePoint, out h);
                 if (st == Nt.StatusNotADirectory)
                 {
-                    // … sonst ist es eine Datei
+                    // … sonst ist es eine Datei (Größe vorher merken – danach ist sie weg)
+                    long size = 0;
+                    try { size = new FileInfo(PathRules.LongPath(full)).Length; }
+                    catch { /* Größe nur für die Anzeige */ }
                     st = DeleteByName(IntPtr.Zero, nt, false);
-                    if (st == 0) { Interlocked.Increment(ref files); item.Deleted = true; Interlocked.Increment(ref itemsDone); }
+                    if (st == 0)
+                    {
+                        Interlocked.Increment(ref files);
+                        Interlocked.Add(ref bytes, size);
+                        item.Deleted = true;
+                        Interlocked.Increment(ref itemsDone);
+                    }
                     else RootError(item, full, Nt.Message(st));
                     return;
                 }

@@ -1,4 +1,4 @@
-﻿HS-FastDelete 1.1.0
+﻿HS-FastDelete 1.1.1
 ===================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -120,6 +120,8 @@ Webseite: https://hubesoft.de
 
 Versionen
 ---------
+1.1.1  Absturz bei "Markierte entfernen" behoben; direkt ausgewählte Dateien
+       zählen beim endgültigen Löschen ihre Größe mit.
 1.1.0  Rückfrage vor dem endgültigen Löschen abschaltbar (Extras, wird
        gemerkt).
 1.0.0  Erste Version.

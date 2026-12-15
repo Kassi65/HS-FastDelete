@@ -66,6 +66,7 @@ namespace HubeSoft.FastDelete.Tests
             Assert.False(Directory.Exists(empty));
             Assert.Equal(1, r.Files);
             Assert.Equal(1, r.Folders);
+            Assert.Equal(5, r.Bytes);   // auch direkt angegebene Dateien zählen ihre Größe
         }
 
         [Fact]
