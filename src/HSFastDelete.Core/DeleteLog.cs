@@ -49,6 +49,8 @@ namespace HubeSoft.FastDelete
             Line(sb, "Beendet", r.End.ToString("dd.MM.yyyy HH:mm:ss", Format.De));
             Line(sb, "Dauer", Format.Duration(r.Elapsed));
             if (r.Threads > 0) Line(sb, "Threads", r.Threads.ToString());
+            if (r.Passes > 1)
+                Line(sb, "Durchläufe", $"{r.Passes} (Erstlauf mit {Format.N(r.FirstPassErrors)} Fehlern, danach Wiederholungen)");
             sb.Append("\r\n");
 
             sb.Append("Einträge:\r\n");

@@ -15,6 +15,7 @@ HS-FastDelete (kurz **HS-fDel**) löscht große Ordner mit vielen Dateien um ein
 - **Explorer-Kontextmenü:** „Mit HS-FastDelete löschen“ für Dateien und Ordner; das Fenster öffnet sich mit allen markierten Elementen (Windows 11: unter „Weitere Optionen anzeigen“).
 - **Befehlszeile** `HS-fDel.exe` für Skripte, mit Exitcodes und Strg+C zum Abbrechen.
 - **Vorgaben** (`*.fdel`): Pfade (auch mit Platzhaltern wie `*.tmp`) und Optionen speichern, wiederholt ausführen und per Windows-Aufgabenplanung automatisieren. Die zuletzt verwendete Vorgabe erscheint beim nächsten Start wieder.
+- **Wiederholen nach Fehlern:** Auf Wunsch bis zu 100 weitere Durchläufe, bis keine Fehler mehr auftreten – z. B. wenn eine Datei kurz gesperrt war oder ein Server zwischendurch nicht antwortet.
 - **Protokoll** nach jedem Löschvorgang: Einträge, Ergebnis, Start, Ende und Dauer, alle Fehler.
 - **Sicher:** Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht – ihr Ziel bleibt unberührt. Laufwerke, Windows-, Programm- und Benutzerordner sind geschützt. Vor dem endgültigen Löschen fragt das Programm nach. Wer das nicht möchte, schaltet die Rückfrage unter *Extras → Vor dem endgültigen Löschen nachfragen* ab; die Wahl wird gemerkt. Ist der Papierkorb gewählt und liegen Elemente auf einem Netzlaufwerk, wird trotzdem immer gefragt.
 - Helle und dunkle Darstellung (folgt standardmäßig Windows), Windows-Kontrastdesigns
@@ -43,18 +44,18 @@ Der Faktor in Klammern bezieht sich auf den Explorer mit derselben Löschart. Ge
 | zählt vorab alle Dateien (Fortschrittsanzeige, Papierkorb-Größe) | kein Vorab-Zählen beim endgültigen Löschen |
 | ein Thread | mehrere Threads, bevorzugt in verschiedenen Ordnern |
 | öffnet jede Datei über den vollständigen Pfad | öffnet jeden Ordner **einmal** und löscht die Dateien relativ zu diesem Ordner (`NtOpenFile` mit `RootDirectory`) – Windows muss den Pfad nicht für jede Datei neu auflösen |
-| klassisches Löschen (Datei verschwindet erst nach dem Schließen aller Handles) | POSIX-Löschen (`FileDispositionInformationEx`): Der Name verschwindet sofort, schreibgeschützte Dateien ohne Zusatzschritt |
+| klassisches Löschen (Datei verschwindet erst nach dem Schließen aller Handles) | POSIX-Löschen (`FileDispositionInformationEx`): Der Name verschwindet sofort, schreibgeschützte Dateien ohne Zusatzschritt (auf Netzlaufwerken wird der Schreibschutz bei Bedarf vorher aufgehoben) |
 | Papierkorb: zählt und prüft jede Datei einzeln | Papierkorb: Größe parallel ermitteln, Element auf dem Laufwerk direkt in den Papierkorb umbenennen – „Wiederherstellen“ funktioniert wie gewohnt |
 
 ## Bedienung
 
 1. Dateien und Ordner ins Fenster ziehen oder über „Dateien hinzufügen …“ bzw. „Ordner hinzufügen …“ auswählen – oder im Explorer rechtsklicken: „Mit HS-FastDelete löschen“.
-2. Löschart wählen: **In den Papierkorb** oder **Endgültig löschen**.
+2. Löschart wählen: **In den Papierkorb** oder **Endgültig löschen**. Unter **Wiederholen** lässt sich festlegen, wie viele weitere Durchläufe es nach Fehlern höchstens geben soll (0 bis 100). Wiederholt werden nur Einträge, bei denen das Löschen selbst scheiterte. Zwischen den Durchläufen wartet das Programm eine Sekunde.
 3. **Löschen** klicken. „Protokoll anzeigen“ öffnet danach das Protokoll.
 
 ### Vorgaben und Automatisierung
 
-Über *Datei › Vorgabe speichern* werden die Einträge der Liste samt Löschart, Threadzahl und „Fenster schließen“ als `*.fdel`-Datei gespeichert. Beim nächsten normalen Start öffnet HS-FastDelete die zuletzt verwendete Vorgabe wieder; beim Aufruf über das Explorer-Kontextmenü dagegen nur die dort markierten Elemente. Einträge, die bei einem späteren Lauf nicht (mehr) vorhanden sind, werden übersprungen – das ist kein Fehler.
+Über *Datei › Vorgabe speichern* werden die Einträge der Liste samt Löschart, Threadzahl, Wiederholungen und „Fenster schließen“ als `*.fdel`-Datei gespeichert. Beim nächsten normalen Start öffnet HS-FastDelete die zuletzt verwendete Vorgabe wieder; beim Aufruf über das Explorer-Kontextmenü dagegen nur die dort markierten Elemente. Einträge, die bei einem späteren Lauf nicht (mehr) vorhanden sind, werden übersprungen – das ist kein Fehler.
 
 Automatisch ausführen, z. B. in der Windows-Aufgabenplanung (*Extras › Aufruf für die Aufgabenplanung kopieren* legt den passenden Befehl in die Zwischenablage):
 
@@ -72,6 +73,7 @@ Eine Vorgabe ist eine einfache Textdatei:
 #Loeschart = Endgueltig
 #Parallel = 0
 #Schliessen = 0
+#Wiederholungen = 3
 D:\Projekte\App\obj
 D:\Projekte\App\bin
 D:\Temp\*.tmp
@@ -95,6 +97,7 @@ HS-fDel.exe /kontextmenue:ein | /kontextmenue:aus
 | `/endgueltig` | endgültig löschen (fragt j/n, außer mit `/ja`) |
 | `/ja` | ohne Rückfrage, für Skripte |
 | `/parallel:<n>` | Anzahl Threads 1–64 (Standard: automatisch) |
+| `/wiederholen:<n>` | nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler mehr auftreten (0–100, Standard 0) |
 | `/ruhig` | nur das Ergebnis ausgeben |
 | `/speichern:<Datei.fdel>` | Pfade und Optionen als Vorgabe speichern, ohne zu löschen |
 | `/keinprotokoll` | kein Protokoll schreiben |

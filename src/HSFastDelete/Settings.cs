@@ -36,6 +36,14 @@ namespace HubeSoft.FastDelete
 
         public static void SaveParallel(int n) => Set(ParallelKey, n.ToString());
 
+        private const string RetriesKey = "Wiederholungen";
+
+        /// <summary>Weitere Durchläufe nach Fehlern (0 bis 100).</summary>
+        public static int LoadRetries() =>
+            int.TryParse(Get(RetriesKey), out int n) && n >= 0 && n <= JobRunner.MaxRetries ? n : 0;
+
+        public static void SaveRetries(int n) => Set(RetriesKey, n.ToString());
+
         private const string ConfirmKey = "Rueckfrage";
 
         /// <summary>Vor dem endgültigen Löschen nachfragen (Standard: ja).</summary>

@@ -32,6 +32,9 @@ Bedienung
 1. Dateien und Ordner in das Fenster ziehen oder über "Dateien hinzufügen"
    bzw. "Ordner hinzufügen" auswählen.
 2. Löschart wählen: "In den Papierkorb" (Standard) oder "Endgültig löschen".
+   "Wiederholen": nach Fehlern bis zu so vielen weiteren Durchläufen
+   (0 bis 100), bis keine Fehler mehr auftreten. Wiederholt werden nur
+   Einträge, bei denen das Löschen selbst scheiterte.
 3. "Löschen" klicken. Vor dem endgültigen Löschen fragt das Programm nach.
    Die Rückfrage lässt sich unter Extras > "Vor dem endgültigen Löschen
    nachfragen" abschalten (wird gemerkt). Nur wenn "In den Papierkorb"
@@ -40,8 +43,8 @@ Bedienung
 4. "Protokoll anzeigen" öffnet das Protokoll des Löschvorgangs.
 
 Vorgaben (*.fdel) für wiederkehrende Löschvorgänge:
-  "Datei > Vorgabe speichern" speichert die Liste mit Löschart, Threads und
-  "Fenster schließen". Beim nächsten normalen Start erscheint die zuletzt
+  "Datei > Vorgabe speichern" speichert die Liste mit Löschart, Threads,
+  Wiederholungen und "Fenster schließen". Beim nächsten normalen Start erscheint die zuletzt
   verwendete Vorgabe wieder (nicht beim Aufruf über das Explorer-
   Kontextmenü). Platzhalter wie D:\Temp\*.tmp sind erlaubt; Einträge, die
   bei einem späteren Lauf nicht vorhanden sind, werden übersprungen.
@@ -70,7 +73,8 @@ Befehlszeile (ohne Fenster, z. B. für Skripte):
               [/parallel:<n>] [/ruhig]
   HS-fDel.exe <Vorgabe.fdel> [/ja] [/ruhig]
   HS-fDel.exe /kontextmenue:ein | /kontextmenue:aus
-  Weitere Schalter: /speichern:<Datei.fdel> (Vorgabe anlegen, ohne zu
+  Weitere Schalter: /wiederholen:<n> (nach Fehlern bis zu n weitere
+  Durchläufe, 0-100), /speichern:<Datei.fdel> (Vorgabe anlegen, ohne zu
   löschen), /keinprotokoll.
   Beispiele:
     HS-fDel.exe "D:\Projekte\alt"                  (in den Papierkorb)
@@ -103,8 +107,8 @@ Hinweise
   den hellen/dunklen App-Modus; alternativ fest "Hell" oder "Dunkel".
   Die Auswahl wird gespeichert unter
   %APPDATA%\HubeSoft\HS-FastDelete\einstellungen.ini
-- Die Löschart und die Anzahl gleichzeitiger Threads werden in derselben
-  Datei gespeichert.
+- Die Löschart, die Anzahl gleichzeitiger Threads und die Wiederholungen
+  werden in derselben Datei gespeichert.
 - Bedienung per Tastatur: Alt zeigt die Tastenkürzel an; Tab wechselt
   zwischen den Feldern.
 - Barrierefreiheit: Die Schrift folgt der Windows-Einstellung "Textgröße"

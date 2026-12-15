@@ -17,6 +17,8 @@ namespace HubeSoft.FastDelete
         public string Text { get; set; }
         /// <summary>Tatsächlich bearbeitete Pfade (nach dem Auflösen der Platzhalter).</summary>
         public List<string> Paths { get; } = new List<string>();
+        /// <summary>Fehler beim Löschen selbst (ein weiterer Durchlauf kann helfen) – nicht z. B. „geschützt“.</summary>
+        public bool Retryable { get; internal set; }
     }
 
     public sealed class RunOptions
@@ -29,6 +31,10 @@ namespace HubeSoft.FastDelete
         public bool PermanentWithoutBin { get; set; }
         public DeleteMethod Method { get; set; } = DeleteMethod.NtRelativ;
         public int BatchSize { get; set; } = 1024;
+        /// <summary>Weitere Durchläufe nach Fehlern (0 bis <see cref="JobRunner.MaxRetries"/>), bis keine Fehler mehr auftreten.</summary>
+        public int Retries { get; set; }
+        /// <summary>Pause vor jedem weiteren Durchlauf.</summary>
+        public int RetryPauseMs { get; set; } = 1000;
     }
 
     /// <summary>Zwischenstand eines Laufs (Papierkorb- und Löschphase zusammengefasst).</summary>
@@ -45,6 +51,8 @@ namespace HubeSoft.FastDelete
         public int ItemsTotal { get; internal set; }
         public string Current { get; internal set; }
         public TimeSpan Elapsed { get; internal set; }
+        /// <summary>Nummer des Durchlaufs (1 = Erstlauf).</summary>
+        public int Pass { get; internal set; } = 1;
     }
 
     public sealed class RunResult
@@ -64,6 +72,10 @@ namespace HubeSoft.FastDelete
         public bool Canceled { get; set; }
         public DateTime Start { get; set; }
         public DateTime End { get; set; }
+        /// <summary>Anzahl Durchläufe (1 = nur der Erstlauf).</summary>
+        public int Passes { get; set; } = 1;
+        /// <summary>Fehler im Erstlauf (nur aussagekräftig bei <see cref="Passes"/> &gt; 1).</summary>
+        public long FirstPassErrors { get; set; }
         public TimeSpan Elapsed => End - Start;
 
         /// <summary>0 = fehlerfrei (Übersprungenes zählt nicht), 1 = mit Fehlern, 2 = abgebrochen.</summary>
@@ -79,7 +91,8 @@ namespace HubeSoft.FastDelete
             if (skipped > 0) parts.Add($"{skipped} {(skipped == 1 ? "Eintrag" : "Einträge")} nicht vorhanden");
             long errors = Math.Max(ErrorCount, Entries.Count(e => e.Status == EntryStatus.Fehler));
             if (errors > 0) parts.Add($"{Format.N(errors)} Fehler");
-            string text = (parts.Count > 0 ? string.Join(", ", parts) : "Nichts gelöscht") + $" in {Format.Duration(Elapsed)}.";
+            string text = (parts.Count > 0 ? string.Join(", ", parts) : "Nichts gelöscht") + $" in {Format.Duration(Elapsed)}"
+                          + (Passes > 1 ? $" ({Passes} Durchläufe)." : ".");
             return Canceled ? "Abgebrochen. " + text : text;
         }
     }
@@ -91,7 +104,64 @@ namespace HubeSoft.FastDelete
     /// </summary>
     public static class JobRunner
     {
+        /// <summary>Höchstzahl weiterer Durchläufe nach Fehlern.</summary>
+        public const int MaxRetries = 100;
+
+        /// <summary>
+        /// Erstlauf und – falls <see cref="RunOptions.Retries"/> &gt; 0 – weitere Durchläufe für die Einträge,
+        /// bei denen das Löschen Fehler hatte, bis keine mehr auftreten. Die Summen zählen alle Durchläufe,
+        /// die Fehlerliste zeigt den letzten.
+        /// </summary>
         public static RunResult Run(IReadOnlyList<string> entries, RunOptions o, IProgress<RunProgress> progress, CancellationToken cancel)
+        {
+            int retries = Math.Max(0, Math.Min(MaxRetries, o.Retries));
+            RunResult total = RunPass(entries, o, ForPass(progress, 1), cancel);
+            total.FirstPassErrors = ErrorsOf(total);
+            for (int pass = 2; pass <= retries + 1; pass++)
+            {
+                List<EntryResult> retry = total.Entries.Where(e => e.Status == EntryStatus.Fehler && e.Retryable).ToList();
+                if (retry.Count == 0 || total.Canceled) break;
+                if (o.RetryPauseMs > 0 && cancel.WaitHandle.WaitOne(o.RetryPauseMs)) { total.Canceled = true; break; }
+                if (cancel.IsCancellationRequested) { total.Canceled = true; break; }
+
+                RunResult next = RunPass(retry.Select(e => e.Entry).ToList(), o, ForPass(progress, pass), cancel);
+                total.Passes = pass;
+                total.Files += next.Files;
+                total.Folders += next.Folders;
+                total.Bytes += next.Bytes;
+                total.Recycled += next.Recycled;
+                total.AnyPermanent |= next.AnyPermanent;
+                total.Threads = Math.Max(total.Threads, next.Threads);
+                total.Errors.Clear();
+                total.Errors.AddRange(next.Errors);
+                total.ErrorCount = next.ErrorCount;
+                total.Canceled = next.Canceled;
+                for (int i = 0; i < retry.Count; i++)
+                {
+                    EntryResult e = retry[i], n = next.Entries[i];
+                    if (n.Status == EntryStatus.Uebersprungen)
+                    {
+                        // inzwischen ganz verschwunden (z. B. von anderer Seite gelöscht)
+                        e.Status = EntryStatus.Erledigt;
+                        e.Text = "nicht mehr vorhanden";
+                        e.Retryable = false;
+                        continue;
+                    }
+                    e.Status = n.Status;
+                    e.Text = n.Status == EntryStatus.Erledigt ? $"{n.Text} (im {pass}. Durchlauf)" : n.Text;
+                    e.Retryable = n.Retryable;
+                }
+            }
+            total.End = DateTime.Now;
+            return total;
+        }
+
+        private static long ErrorsOf(RunResult r) => Math.Max(r.ErrorCount, r.Entries.Count(e => e.Status == EntryStatus.Fehler));
+
+        private static IProgress<RunProgress> ForPass(IProgress<RunProgress> progress, int pass) =>
+            progress == null ? null : new Relay<RunProgress>(x => { x.Pass = pass; progress.Report(x); });
+
+        private static RunResult RunPass(IReadOnlyList<string> entries, RunOptions o, IProgress<RunProgress> progress, CancellationToken cancel)
         {
             var result = new RunResult { Mode = o.Mode, Start = DateTime.Now };
             var owners = new Dictionary<string, EntryResult>(StringComparer.OrdinalIgnoreCase);   // Pfad → Eintrag
@@ -193,7 +263,7 @@ namespace HubeSoft.FastDelete
                     else if (er.Status != EntryStatus.Fehler) error = error ?? "nicht bearbeitet";
                 }
                 if (er.Status == EntryStatus.Fehler && ok == 0) continue;   // z. B. kein Papierkorb, geschützt
-                if (error != null) Fail(er, error);
+                if (error != null) { Fail(er, error); er.Retryable = true; }
                 else if (canceled) { er.Status = EntryStatus.Abgebrochen; er.Text = "abgebrochen"; }
                 else
                 {

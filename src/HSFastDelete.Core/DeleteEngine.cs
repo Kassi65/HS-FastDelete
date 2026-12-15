@@ -248,7 +248,9 @@ namespace HubeSoft.FastDelete
                     long size = 0;
                     try { size = new FileInfo(PathRules.LongPath(full)).Length; }
                     catch { /* Größe nur für die Anzeige */ }
-                    st = DeleteByName(IntPtr.Zero, nt, false);
+                    uint attr = Kernel32.GetFileAttributes(PathRules.LongPath(full));
+                    bool readOnly = attr != Kernel32.InvalidFileAttributes && (attr & Nt.AttrReadOnly) != 0;
+                    st = DeleteByName(IntPtr.Zero, nt, false, readOnly);
                     if (st == 0)
                     {
                         Interlocked.Increment(ref files);
@@ -544,18 +546,19 @@ namespace HubeSoft.FastDelete
                         if (cancel.IsCancellationRequested) { node.Failed = true; return; }
                         FileEntry f = w.Files[i];
                         bool dirLink = (f.Attributes & Nt.AttrDirectory) != 0;
+                        bool readOnly = (f.Attributes & Nt.AttrReadOnly) != 0;
                         int st = options.Method == DeleteMethod.Win32Pfad
                             ? DeleteWin32(node.Path + "\\" + f.Name, dirLink)
-                            : DeleteByName(node.Handle, f.Name, dirLink);
+                            : DeleteByName(node.Handle, f.Name, dirLink, readOnly);
                         if (st == Nt.StatusSharingViolation || st == Nt.StatusDeletePending)
                         {
                             Thread.Sleep(options.RetryDelayMs);   // z. B. Virenscanner prüft gerade die Datei
-                            st = DeleteByName(node.Handle, f.Name, dirLink);
+                            st = DeleteByName(node.Handle, f.Name, dirLink, readOnly);
                         }
                         for (int r = 0; Nt.IsServerBusy(st) && Wait(r); r++)
                             st = options.Method == DeleteMethod.Win32Pfad
                                 ? DeleteWin32(node.Path + "\\" + f.Name, dirLink)
-                                : DeleteByName(node.Handle, f.Name, dirLink);
+                                : DeleteByName(node.Handle, f.Name, dirLink, readOnly);
                         if (st == 0 || st == Nt.StatusObjectNameNotFound)
                         {
                             if (dirLink) Interlocked.Increment(ref folders);
@@ -575,38 +578,48 @@ namespace HubeSoft.FastDelete
                 finally { Release(node); }
             }
 
-            /// <summary>Öffnet ein Element relativ zum Ordner-Handle (bzw. per NT-Pfad bei root = 0) und löscht es.</summary>
-            private int DeleteByName(IntPtr root, string name, bool isDirectoryLink)
+            /// <summary>
+            /// Öffnet ein Element relativ zum Ordner-Handle (bzw. per NT-Pfad bei root = 0) und löscht es.
+            /// <paramref name="readOnly"/>: laut Ordnerliste schreibgeschützt.
+            /// </summary>
+            private int DeleteByName(IntPtr root, string name, bool isDirectoryLink, bool readOnly)
             {
                 uint kind = isDirectoryLink ? 0 : Nt.FileNonDirectoryFile;
                 if (options.Method == DeleteMethod.NtBeimSchliessen)
                 {
                     int s = Nt.Open(root, name, Nt.Delete, kind | Nt.FileOpenReparsePoint | Nt.FileDeleteOnClose, out IntPtr hc);
                     if (s == 0) { Nt.NtClose(hc); return 0; }
-                    if (s != Nt.StatusCannotDelete) return s;   // schreibgeschützt → regulärer Weg unten
+                    if (s != Nt.StatusCannotDelete && !(s == Nt.StatusAccessDenied && readOnly)) return s;
                 }
 
+                int st = TryDelete(root, name, isDirectoryLink, kind);
+                // Schreibschutz: lokal meldet NTFS STATUS_CANNOT_DELETE (falls IGNORE_READONLY nicht greift),
+                // Samba-Server wie die FRITZ!Box-NAS dagegen „Zugriff verweigert“ – dann Schreibschutz aufheben
+                // und erneut löschen. Bei „Zugriff verweigert“ nur, wenn die Datei wirklich schreibgeschützt ist.
+                if (st == Nt.StatusCannotDelete || (st == Nt.StatusAccessDenied && readOnly))
+                {
+                    if (ClearReadOnly(root, name)) st = TryDelete(root, name, isDirectoryLink, kind);
+                }
+                return st;
+            }
+
+            private int TryDelete(IntPtr root, string name, bool isDirectoryLink, uint kind)
+            {
                 int st = Nt.Open(root, name, Nt.Delete | Nt.FileReadAttributes, kind | Nt.FileOpenReparsePoint, out IntPtr h);
                 if (st == Nt.StatusFileIsADirectory && !isDirectoryLink)
                     st = Nt.Open(root, name, Nt.Delete | Nt.FileReadAttributes, Nt.FileOpenReparsePoint, out h);
                 if (st != 0) return st;
-                try
-                {
-                    st = SetDisposition(h, isDirectoryLink);
-                    if (st == Nt.StatusCannotDelete)
-                    {
-                        // klassischer Weg: Schreibschutz aufheben (Handle mit Schreibrecht für Attribute neu öffnen)
-                        Nt.NtClose(h);
-                        h = IntPtr.Zero;
-                        st = Nt.Open(root, name, Nt.Delete | Nt.FileReadAttributes | Nt.FileWriteAttributes,
-                            Nt.FileOpenReparsePoint, out h);
-                        if (st != 0) return st;
-                        Nt.SetAttributes(h, Nt.AttrNormal);
-                        st = SetDisposition(h, isDirectoryLink);
-                    }
-                    return st;
-                }
-                finally { if (h != IntPtr.Zero) Nt.NtClose(h); }
+                try { return SetDisposition(h, isDirectoryLink); }
+                finally { Nt.NtClose(h); }
+            }
+
+            /// <summary>Hebt den Schreibschutz auf (Handle nur mit Attribut-Schreibrecht, ohne Löschrecht).</summary>
+            private static bool ClearReadOnly(IntPtr root, string name)
+            {
+                int st = Nt.Open(root, name, Nt.FileReadAttributes | Nt.FileWriteAttributes, Nt.FileOpenReparsePoint, out IntPtr h);
+                if (st != 0) return false;
+                try { return Nt.SetAttributes(h, Nt.AttrNormal) == 0; }
+                finally { Nt.NtClose(h); }
             }
 
             /// <summary>

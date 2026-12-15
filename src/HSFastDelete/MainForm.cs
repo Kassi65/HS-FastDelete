@@ -21,7 +21,7 @@ namespace HubeSoft.FastDelete
     internal sealed class MainForm : ThemedForm
     {
         // „&“ markiert das Tastenkürzel (Alt + Buchstabe); jedes Kürzel nur einmal vergeben.
-        // Vergeben: D A X H (Menü) · T O E (Elemente) · P N G S (Einstellungen) · Z L C (Aktionsleiste)
+        // Vergeben: D A X H (Menü) · T O E (Elemente) · P N G W S (Einstellungen) · Z L C (Aktionsleiste)
         private const string StartText = "&Löschen";
         private const string CancelText = "Abbre&chen";
 
@@ -74,6 +74,9 @@ namespace HubeSoft.FastDelete
         private readonly Label lblParallel = new Label { Text = "&Gleichzeitig:" };
         private readonly ComboBox cmbParallel = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly HintLabel lblParallelHint = new HintLabel { Text = "Threads beim endgültigen Löschen; automatisch passt sich dem Laufwerk an" };
+        private readonly Label lblRetries = new Label { Text = "&Wiederholen:" };
+        private readonly NumericUpDown numRetries = new NumericUpDown { Minimum = 0, Maximum = JobRunner.MaxRetries };
+        private readonly HintLabel lblRetriesHint = new HintLabel { Text = "weitere Durchläufe nach Fehlern, bis keine mehr auftreten (0 = keine, höchstens 100)" };
         private readonly Label lblAfter = new Label { Text = "Danach:" };
         private readonly CheckBox chkClose = new CheckBox { Text = "Fenster nach fehlerfreiem Löschen &schließen", AutoSize = true };
 
@@ -114,6 +117,7 @@ namespace HubeSoft.FastDelete
             WireEvents();
             (Settings.LoadMode() == DeleteMode.Endgueltig ? rbPermanent : rbRecycle).Checked = true;
             cmbParallel.SelectedIndex = Math.Max(0, Array.IndexOf(ParallelValues, Settings.LoadParallel()));
+            numRetries.Value = Settings.LoadRetries();
             chkClose.Checked = fromExplorer;
             loading = false;
             UpdateUi();
@@ -253,18 +257,22 @@ namespace HubeSoft.FastDelete
 
         private CardTable BuildSettingsCard()
         {
-            AlignLabels(lblMode, lblParallel, lblAfter);
+            AlignLabels(lblMode, lblParallel, lblRetries, lblAfter);
 
             cmbParallel.Items.AddRange(ParallelValues.Select(v => v == 0 ? "automatisch" : v.ToString()).Cast<object>().ToArray());
             cmbParallel.Width = S(150);
             cmbParallel.AccessibleName = "Gleichzeitig";
             cmbParallel.AccessibleDescription = lblParallelHint.Text;
+            numRetries.Width = S(80);
+            numRetries.AccessibleName = "Wiederholen";
+            numRetries.AccessibleDescription = lblRetriesHint.Text;
             rbPermanent.AccessibleDescription = "Ohne Papierkorb – lässt sich nicht rückgängig machen. Auf Netzlaufwerken die einzige Möglichkeit.";
             chkClose.AccessibleDescription = "Schließt das Fenster, wenn alles ohne Fehler gelöscht wurde";
 
             return NewSettingsCard(
                 SettingsRow(3, lblMode, rbRecycle, rbPermanent, lblModeHint),
                 SettingsRow(3, lblParallel, cmbParallel, lblParallelHint),
+                SettingsRow(3, lblRetries, numRetries, lblRetriesHint),
                 SettingsRow(2, lblAfter, chkClose));
         }
 
@@ -357,6 +365,7 @@ namespace HubeSoft.FastDelete
             rbRecycle.CheckedChanged += (s, e) => { if (rbRecycle.Checked) SettingChanged(); };
             rbPermanent.CheckedChanged += (s, e) => { if (rbPermanent.Checked) SettingChanged(); };
             cmbParallel.SelectedIndexChanged += (s, e) => SettingChanged();
+            numRetries.ValueChanged += (s, e) => SettingChanged();
             chkClose.CheckedChanged += (s, e) => { if (jobPath != null && !loading) MarkDirty(); };
 
             mnuNew.Click += (s, e) => NewJob();
@@ -407,7 +416,7 @@ namespace HubeSoft.FastDelete
             };
         }
 
-        /// <summary>Löschart oder Threads geändert: zur Vorgabe gehörig, sonst als Voreinstellung merken.</summary>
+        /// <summary>Löschart, Threads oder Wiederholungen geändert: zur Vorgabe gehörig, sonst als Voreinstellung merken.</summary>
         private void SettingChanged()
         {
             if (loading) return;
@@ -416,6 +425,7 @@ namespace HubeSoft.FastDelete
             {
                 Settings.SaveMode(rbPermanent.Checked ? DeleteMode.Endgueltig : DeleteMode.Papierkorb);
                 Settings.SaveParallel(ParallelValues[Math.Max(0, cmbParallel.SelectedIndex)]);
+                Settings.SaveRetries((int)numRetries.Value);
             }
             UpdateUi();
         }
@@ -443,7 +453,8 @@ namespace HubeSoft.FastDelete
             {
                 Mode = rbPermanent.Checked ? DeleteMode.Endgueltig : DeleteMode.Papierkorb,
                 Parallel = ParallelValues[Math.Max(0, cmbParallel.SelectedIndex)],
-                CloseAfter = chkClose.Checked
+                CloseAfter = chkClose.Checked,
+                Retries = (int)numRetries.Value
             };
             job.Paths.AddRange(Entries.Select(x => x.Path));
             return job;
@@ -466,6 +477,7 @@ namespace HubeSoft.FastDelete
             AddEntries(job.Paths, fromJob: true);
             (job.Mode == DeleteMode.Endgueltig ? rbPermanent : rbRecycle).Checked = true;
             cmbParallel.SelectedIndex = Math.Max(0, Array.IndexOf(ParallelValues, job.Parallel));
+            numRetries.Value = job.Retries;
             chkClose.Checked = job.CloseAfter;
             loading = false;
             jobPath = Path.GetFullPath(file);
@@ -484,6 +496,7 @@ namespace HubeSoft.FastDelete
             list.Items.Clear();
             (Settings.LoadMode() == DeleteMode.Endgueltig ? rbPermanent : rbRecycle).Checked = true;
             cmbParallel.SelectedIndex = Math.Max(0, Array.IndexOf(ParallelValues, Settings.LoadParallel()));
+            numRetries.Value = Settings.LoadRetries();
             chkClose.Checked = false;
             loading = false;
             jobPath = null;
@@ -714,7 +727,7 @@ namespace HubeSoft.FastDelete
 
         private void SetEditable(bool on)
         {
-            foreach (Control c in new Control[] { btnAddFiles, btnAddFolders, rbRecycle, rbPermanent, cmbParallel, chkClose })
+            foreach (Control c in new Control[] { btnAddFiles, btnAddFolders, rbRecycle, rbPermanent, cmbParallel, numRetries, chkClose })
                 c.Enabled = on;
             mnuNew.Enabled = mnuOpen.Enabled = mnuAddFiles.Enabled = mnuAddFolders.Enabled = mnuExtras.Enabled = on;
             UpdateUi();
@@ -762,7 +775,8 @@ namespace HubeSoft.FastDelete
                 Mode = mode,
                 Parallel = ParallelValues[Math.Max(0, cmbParallel.SelectedIndex)],
                 Owner = Handle,
-                PermanentWithoutBin = permanentWithoutBin
+                PermanentWithoutBin = permanentWithoutBin,
+                Retries = (int)numRetries.Value
             };
             string[] entries = items.Select(i => ((Entry)i.Tag).Path).ToArray();
             CancellationToken token = cts.Token;
@@ -814,15 +828,16 @@ namespace HubeSoft.FastDelete
         private void ShowProgress(RunProgress x)
         {
             if (!Running) return;
+            string pass = x.Pass > 1 ? $"Durchlauf {x.Pass}: " : "";
             if (x.Recycling)
             {
                 progress.Value = x.ItemsTotal == 0 ? 0 : x.ItemsDone * 1000 / x.ItemsTotal;
-                lblStatus.Text = $"Papierkorb: {x.ItemsDone} von {x.ItemsTotal} Elementen";
+                lblStatus.Text = pass + $"Papierkorb: {x.ItemsDone} von {x.ItemsTotal} Elementen";
                 lblDetail.Text = x.Current;
                 return;
             }
             progress.Value = (int)Math.Min(1000, x.Done * 1000 / Math.Max(x.Found, 1));
-            lblStatus.Text = $"{Format.N(x.Files)} Dateien und {Format.N(x.Folders)} Ordner gelöscht ({Format.Bytes(x.Bytes)})" +
+            lblStatus.Text = pass + $"{Format.N(x.Files)} Dateien und {Format.N(x.Folders)} Ordner gelöscht ({Format.Bytes(x.Bytes)})" +
                              (x.Errors > 0 ? $", {Format.N(x.Errors)} Fehler" : "");
             string rate = Format.Rate(x.Done, x.Elapsed);
             lblDetail.Text = (rate.Length > 0 ? rate + " · " : "") + x.Current;

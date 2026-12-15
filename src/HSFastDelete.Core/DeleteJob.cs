@@ -13,6 +13,7 @@ namespace HubeSoft.FastDelete
     /// #Loeschart = Endgueltig        (oder Papierkorb)
     /// #Parallel = 0                  (0 = automatisch)
     /// #Schliessen = 1                (Fenster danach schließen)
+    /// #Wiederholungen = 3            (weitere Durchläufe nach Fehlern, 0 bis 100)
     /// D:\Build\obj
     /// D:\Temp\*.tmp
     /// </code>
@@ -28,6 +29,8 @@ namespace HubeSoft.FastDelete
         public DeleteMode Mode { get; set; } = DeleteMode.Papierkorb;
         public int Parallel { get; set; }
         public bool CloseAfter { get; set; }
+        /// <summary>Weitere Durchläufe nach Fehlern (0 bis <see cref="JobRunner.MaxRetries"/>).</summary>
+        public int Retries { get; set; }
 
         public static bool IsJobFile(string path) =>
             !string.IsNullOrEmpty(path) && path.Trim().Trim('"').EndsWith(Extension, StringComparison.OrdinalIgnoreCase);
@@ -58,6 +61,9 @@ namespace HubeSoft.FastDelete
                         case "schließen":
                             job.CloseAfter = val == "1" || val.Equals("ja", StringComparison.OrdinalIgnoreCase);
                             break;
+                        case "wiederholungen":
+                            if (int.TryParse(val, out int w) && w >= 0 && w <= JobRunner.MaxRetries) job.Retries = w;
+                            break;
                     }
                     continue;
                 }
@@ -75,6 +81,7 @@ namespace HubeSoft.FastDelete
             sb.Append("#Loeschart = ").Append(Mode == DeleteMode.Endgueltig ? "Endgueltig" : "Papierkorb").Append("\r\n");
             sb.Append("#Parallel = ").Append(Parallel).Append("\r\n");
             sb.Append("#Schliessen = ").Append(CloseAfter ? 1 : 0).Append("\r\n");
+            sb.Append("#Wiederholungen = ").Append(Retries).Append("\r\n");
             foreach (string p in Paths.Where(p => !string.IsNullOrWhiteSpace(p))) sb.Append(p.Trim()).Append("\r\n");
             string dir = Path.GetDirectoryName(Path.GetFullPath(file));
             if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);

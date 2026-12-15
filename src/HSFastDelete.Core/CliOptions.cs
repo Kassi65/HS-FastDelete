@@ -31,6 +31,8 @@ namespace HubeSoft.FastDelete
             "                      Wechseldatenträgern die einzige Möglichkeit.\r\n" +
             "  /ja                 ohne Rückfrage (für Skripte).\r\n" +
             "  /parallel:<n>       so viele Threads, 1-64 (Standard: automatisch).\r\n" +
+            "  /wiederholen:<n>    nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler\r\n" +
+            "                      mehr auftreten (0-100, Standard 0).\r\n" +
             "  /ruhig              keine Fortschrittsanzeige, nur das Ergebnis.\r\n" +
             "  /speichern:<Datei.fdel>  Pfade und Optionen als Vorgabe speichern, ohne zu löschen.\r\n" +
             "  /keinprotokoll      kein Protokoll schreiben (Standard: Protokoll unter\r\n" +
@@ -62,6 +64,9 @@ namespace HubeSoft.FastDelete
         public string SavePath { get; private set; }
         public bool NoLog { get; private set; }
         public bool ParallelGiven { get; private set; }
+        public bool RetriesGiven { get; private set; }
+        /// <summary>/wiederholen:n – weitere Durchläufe nach Fehlern.</summary>
+        public int Retries { get; private set; }
         public DeleteMode Mode { get; private set; } = DeleteMode.Papierkorb;
         /// <summary>Wurde die Löschart ausdrücklich angegeben?</summary>
         public bool ModeGiven { get; private set; }
@@ -104,6 +109,13 @@ namespace HubeSoft.FastDelete
                                 return o.Fail("/parallel erwartet eine Zahl von 1 bis 64, z. B. /parallel:8.");
                             o.Parallel = n;
                             o.ParallelGiven = true;
+                            break;
+                        case "wiederholen":
+                        case "wiederholungen":
+                            if (!int.TryParse(val, out int w) || w < 0 || w > JobRunner.MaxRetries)
+                                return o.Fail($"/wiederholen erwartet eine Zahl von 0 bis {JobRunner.MaxRetries}, z. B. /wiederholen:3.");
+                            o.Retries = w;
+                            o.RetriesGiven = true;
                             break;
                         case "speichern":
                             if (string.IsNullOrWhiteSpace(val)) return o.Fail("/speichern erwartet einen Dateinamen, z. B. /speichern:D:\\Aufraeumen.fdel.");

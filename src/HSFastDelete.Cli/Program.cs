@@ -43,6 +43,7 @@ namespace HubeSoft.FastDelete.Cli
             job.Paths.AddRange(o.Paths);
             if (o.ModeGiven || jobPath == null) job.Mode = o.Mode;
             if (o.ParallelGiven) job.Parallel = o.Parallel;
+            if (o.RetriesGiven) job.Retries = o.Retries;
             if (job.Paths.Count == 0) return Invalid("Die Vorgabe enthält keine Pfade.");
 
             if (o.SavePath != null) return SaveJob(job, o.SavePath);
@@ -159,7 +160,7 @@ namespace HubeSoft.FastDelete.Cli
                 {
                     var options = new RunOptions
                     {
-                        Mode = job.Mode, Parallel = job.Parallel, Method = o.Method, BatchSize = o.BatchSize,
+                        Mode = job.Mode, Parallel = job.Parallel, Method = o.Method, BatchSize = o.BatchSize, Retries = job.Retries,
                         PermanentWithoutBin = false   // ohne Rückfrage nie stillschweigend endgültig
                     };
                     result = JobRunner.Run(job.Paths, options, line, cts.Token);
@@ -218,10 +219,10 @@ namespace HubeSoft.FastDelete.Cli
             public ProgressLine(bool enabled) { this.enabled = enabled; }
 
             public void Report(RunProgress p) =>
-                Write(p.Recycling
+                Write((p.Pass > 1 ? $"Durchlauf {p.Pass}: " : "") + (p.Recycling
                     ? $"Papierkorb: {p.ItemsDone} von {p.ItemsTotal} - {p.Current}"
                     : $"{Format.N(p.Files)} Dateien, {Format.N(p.Folders)} Ordner gelöscht ({Format.Bytes(p.Bytes)}), " +
-                      $"{Format.N(p.Errors)} Fehler - {Format.Rate(p.Done, p.Elapsed)}");
+                      $"{Format.N(p.Errors)} Fehler - {Format.Rate(p.Done, p.Elapsed)}"));
 
             private void Write(string text)
             {
