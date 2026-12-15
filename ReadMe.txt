@@ -1,4 +1,4 @@
-﻿HS-FastDelete 1.2.1
+﻿HS-FastDelete 1.3.0
 ===================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -137,6 +137,9 @@ Beschreibung:  https://github.com/Kassi65/HS-FastDelete#readme
 
 Versionen
 ---------
+1.3.0  Befehlszeile mit englischen Schaltern (/permanent, /yes, /silent,
+       /recycle, /readonly, /retry, /save, /nolog, /contextmenu:on|off);
+       die deutschen Schalter gelten weiter.
 1.2.1  Menü Hilfe: Programmseite auf hubesoft.de und Programmbeschreibung
        auf GitHub; doppeltes Tastenkürzel im Hilfemenü behoben.
 1.2.0  Schreibgeschützte Dateien werden beim endgültigen Löschen standard-
