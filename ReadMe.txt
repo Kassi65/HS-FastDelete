@@ -1,4 +1,4 @@
-﻿HS-FastDelete 1.4.0
+﻿HS-FastDelete 1.5.0
 ===================
 HubeSoft – MIT License – https://hubesoft.de
 
@@ -137,6 +137,9 @@ Description:  https://github.com/Kassi65/HS-FastDelete#readme
 
 Versions
 --------
+1.5.0  Presets (.fdel) now use English keys (Mode, Close, Retries). Presets with
+       the German keys can still be opened; versions before 1.5 do not
+       understand the new keys and would use the Recycle Bin.
 1.4.0  Multilingual: English, German, Spanish and French in the window, command
        line, logs and installer; "Language" menu, /lang switch.
 1.3.0  Command line with English switches (/permanent, /yes, /silent,

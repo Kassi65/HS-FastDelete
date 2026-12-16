@@ -74,16 +74,16 @@ Un préréglage est un simple fichier texte (les noms des clés sont les mêmes 
 
 ```text
 # Préréglage HS-FastDelete
-#Loeschart = Endgueltig
+#Mode = Permanent
 #Parallel = 0
-#Schliessen = 0
-#Wiederholungen = 3
+#Close = 0
+#Retries = 3
 D:\Projets\App\obj
 D:\Projets\App\bin
 D:\Temp\*.tmp
 ```
 
-`#Loeschart` est le mode (`Papierkorb` = Corbeille, `Endgueltig` = définitif), `#Schliessen` ferme la fenêtre à la fin et `#Wiederholungen` est le nombre de relances.
+`#Mode` est le mode (`Recycle` = Corbeille, `Permanent` = définitif), `#Close` ferme la fenêtre à la fin et `#Retries` est le nombre de nouvelles tentatives. Les préréglages avec les clés allemandes des versions précédentes s’ouvrent toujours ; à l’enregistrement, les clés anglaises sont écrites, et les versions antérieures à 1.5 ne les comprennent pas (elles utiliseraient la Corbeille).
 
 ### Journal
 

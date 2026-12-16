@@ -74,14 +74,16 @@ Eine Vorgabe ist eine einfache Textdatei:
 
 ```text
 # HS-FastDelete-Vorgabe
-#Loeschart = Endgueltig
+#Mode = Permanent
 #Parallel = 0
-#Schliessen = 0
-#Wiederholungen = 3
+#Close = 0
+#Retries = 3
 D:\Projekte\App\obj
 D:\Projekte\App\bin
 D:\Temp\*.tmp
 ```
+
+`#Mode` ist die Löschart (`Recycle` = Papierkorb, `Permanent` = endgültig), `#Close` schließt danach das Fenster, `#Retries` ist die Zahl der Wiederholungen. Vorgaben mit den deutschen Schlüsseln früherer Versionen lassen sich weiter öffnen; beim Speichern entstehen die englischen Schlüssel, die Versionen vor 1.5 nicht verstehen (sie nähmen den Papierkorb).
 
 ### Protokoll
 

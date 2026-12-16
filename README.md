@@ -74,16 +74,16 @@ A preset is a simple text file (the key names are the same in all languages):
 
 ```text
 # HS-FastDelete preset
-#Loeschart = Endgueltig
+#Mode = Permanent
 #Parallel = 0
-#Schliessen = 0
-#Wiederholungen = 3
+#Close = 0
+#Retries = 3
 D:\Projects\App\obj
 D:\Projects\App\bin
 D:\Temp\*.tmp
 ```
 
-`#Loeschart` is the delete mode (`Papierkorb` = Recycle Bin, `Endgueltig` = permanent), `#Schliessen` closes the window afterwards, `#Wiederholungen` is the number of retries.
+`#Mode` is the delete mode (`Recycle` = Recycle Bin, `Permanent` = permanent), `#Close` closes the window afterwards, `#Retries` is the number of retries. Presets with the German keys of earlier versions can still be opened; saving writes the English keys, which versions before 1.5 do not understand (they would use the Recycle Bin).
 
 ### Log
 

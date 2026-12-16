@@ -1,4 +1,4 @@
-﻿HS-FastDelete 1.4.0
+﻿HS-FastDelete 1.5.0
 ===================
 HubeSoft – MIT-Lizenz – https://hubesoft.de
 
@@ -145,6 +145,10 @@ Beschreibung:  https://github.com/Kassi65/HS-FastDelete#readme
 
 Versionen
 ---------
+1.5.0  Vorgaben (.fdel) haben jetzt englische Schlüssel (Mode, Close,
+       Retries). Vorgaben mit den deutschen Schlüsseln lassen sich weiter
+       öffnen; Versionen vor 1.5 verstehen die neuen Schlüssel nicht und
+       nähmen den Papierkorb.
 1.4.0  Mehrsprachig: Deutsch, Englisch, Spanisch und Französisch in Fenster,
        Befehlszeile, Protokollen und Installation; Menü "Sprache", Schalter
        /lang.

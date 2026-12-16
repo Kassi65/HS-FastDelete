@@ -56,6 +56,40 @@ namespace HubeSoft.FastDelete.Tests
             Assert.Equal(new[] { @"C:\x" }, job.Paths);
         }
 
+        [Theory]
+        [InlineData("#Loeschart = Endgueltig\r\n#Parallel = 3\r\n#Schliessen = 1\r\n#Wiederholungen = 2")]   // bis 1.4
+        [InlineData("#Mode = Permanent\r\n#Parallel = 3\r\n#Close = 1\r\n#Retries = 2")]
+        public void Vorgabe_liest_deutsche_und_englische_Schluessel(string header)
+        {
+            string file = Path.Combine(root, "alt.fdel");
+            File.WriteAllText(file, header + "\r\nC:\\x\r\n");
+            DeleteJob job = DeleteJob.Load(file);
+            Assert.Equal(DeleteMode.Endgueltig, job.Mode);
+            Assert.Equal(3, job.Parallel);
+            Assert.True(job.CloseAfter);
+            Assert.Equal(2, job.Retries);
+        }
+
+        [Theory]
+        [InlineData("#Loeschart = Papierkorb")]
+        [InlineData("#Mode = Recycle")]
+        [InlineData("#Mode = unbekannt")]
+        public void Vorgabe_loescht_im_Zweifel_in_den_Papierkorb(string header)
+        {
+            string file = Path.Combine(root, "korb.fdel");
+            File.WriteAllText(file, header + "\r\nC:\\x\r\n");
+            Assert.Equal(DeleteMode.Papierkorb, DeleteJob.Load(file).Mode);
+        }
+
+        [Fact]
+        public void Vorgabe_wird_mit_englischen_Schluesseln_geschrieben()
+        {
+            string file = Path.Combine(root, "neu.fdel");
+            new DeleteJob { Mode = DeleteMode.Endgueltig }.Save(file);
+            string text = File.ReadAllText(file);
+            Assert.Contains("#Mode = Permanent\r\n#Parallel = 0\r\n#Close = 0\r\n#Retries = 0\r\n", text);
+        }
+
         [Fact]
         public void Befehlszeile_erkennt_Vorgabe_und_Speichern()
         {

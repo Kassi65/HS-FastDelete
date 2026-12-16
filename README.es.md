@@ -74,16 +74,16 @@ Una lista guardada es un archivo de texto sencillo (los nombres de las claves so
 
 ```text
 # Lista de HS-FastDelete
-#Loeschart = Endgueltig
+#Mode = Permanent
 #Parallel = 0
-#Schliessen = 0
-#Wiederholungen = 3
+#Close = 0
+#Retries = 3
 D:\Proyectos\App\obj
 D:\Proyectos\App\bin
 D:\Temp\*.tmp
 ```
 
-`#Loeschart` es el modo (`Papierkorb` = papelera, `Endgueltig` = definitivamente), `#Schliessen` cierra la ventana al terminar y `#Wiederholungen` es el número de repeticiones.
+`#Mode` es el modo (`Recycle` = papelera, `Permanent` = definitivamente), `#Close` cierra la ventana al terminar y `#Retries` es el número de reintentos. Los ajustes con las claves alemanas de versiones anteriores se siguen abriendo; al guardar se escriben las claves en inglés, que las versiones anteriores a la 1.5 no entienden (usarían la papelera).
 
 ### Registro
 
