@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using HubeSoft.Design;
 using Xunit;
 
 namespace HubeSoft.FastDelete.Tests
@@ -12,7 +13,11 @@ namespace HubeSoft.FastDelete.Tests
     {
         private readonly string root = Path.Combine(Path.GetTempPath(), "hsfdel_test_job_" + Guid.NewGuid().ToString("N").Substring(0, 8));
 
-        public JobTests() => Directory.CreateDirectory(root);
+        public JobTests()
+        {
+            Sprache.Setzen("de");   // die Erwartungen unten sind deutsch
+            Directory.CreateDirectory(root);
+        }
 
         public void Dispose()
         {

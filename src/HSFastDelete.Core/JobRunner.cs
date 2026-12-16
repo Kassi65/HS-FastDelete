@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using static HubeSoft.FastDelete.Texte;
 
 namespace HubeSoft.FastDelete
 {
@@ -15,7 +16,9 @@ namespace HubeSoft.FastDelete
         public EntryResult(string entry) { Entry = entry; }
         public string Entry { get; }
         public EntryStatus Status { get; set; }
-        public string Text { get; set; }
+        /// <summary>Ergebnistext in der aktiven Sprache (wird bei jedem Zugriff neu erzeugt).</summary>
+        public string Text => TextSource?.Invoke();
+        internal Func<string> TextSource { get; set; }
         /// <summary>Tatsächlich bearbeitete Pfade (nach dem Auflösen der Platzhalter).</summary>
         public List<string> Paths { get; } = new List<string>();
         /// <summary>Fehler beim Löschen selbst (ein weiterer Durchlauf kann helfen) – nicht z. B. „geschützt“.</summary>
@@ -96,18 +99,21 @@ namespace HubeSoft.FastDelete
         public string Summary()
         {
             var parts = new List<string>();
-            if (Recycled > 0) parts.Add($"{Format.N(Recycled)} {(Recycled == 1 ? "Element" : "Elemente")} in den Papierkorb verschoben");
+            if (Recycled > 0) parts.Add(F(Recycled == 1 ? "Sum_EinElement" : "Sum_Elemente", Format.N(Recycled)));
             if (AnyPermanent)
-                parts.Add($"{Format.N(Files)} {(Files == 1 ? "Datei" : "Dateien")} und {Format.N(Folders)} Ordner endgültig gelöscht ({Format.Bytes(Bytes)})");
+                parts.Add(F("Sum_Endgueltig", Format.N(Files), T(Files == 1 ? "Wort_Datei" : "Wort_Dateien"),
+                    Format.N(Folders), T(Folders == 1 ? "Wort_EinOrdner" : "Wort_Ordner"), Format.Bytes(Bytes)));
             if (ReadOnlyKeptCount > 0)
-                parts.Add($"{Format.N(ReadOnlyKeptCount)} schreibgeschützte {(ReadOnlyKeptCount == 1 ? "Datei" : "Dateien")} nicht gelöscht");
+                parts.Add(F(ReadOnlyKeptCount == 1 ? "Sum_EineGeschuetzte" : "Sum_Geschuetzte", Format.N(ReadOnlyKeptCount)));
             int skipped = Entries.Count(e => e.Status == EntryStatus.Uebersprungen);
-            if (skipped > 0) parts.Add($"{skipped} {(skipped == 1 ? "Eintrag" : "Einträge")} nicht vorhanden");
+            if (skipped > 0) parts.Add(F(skipped == 1 ? "Sum_EinFehlend" : "Sum_Fehlend", skipped));
             long errors = Math.Max(ErrorCount, Entries.Count(e => e.Status == EntryStatus.Fehler));
-            if (errors > 0) parts.Add($"{Format.N(errors)} Fehler");
-            string text = (parts.Count > 0 ? string.Join(", ", parts) : "Nichts gelöscht") + $" in {Format.Duration(Elapsed)}"
-                          + (Passes > 1 ? $" ({Passes} Durchläufe)." : ".");
-            return Canceled ? "Abgebrochen. " + text : text;
+            if (errors > 0) parts.Add(F(errors == 1 ? "Sum_EinFehler" : "Sum_Fehler", Format.N(errors)));
+            string what = parts.Count > 0 ? string.Join(", ", parts) : T("Sum_Nichts");
+            string text = Passes > 1
+                ? F("Sum_InDurchlaeufen", what, Format.Duration(Elapsed), Passes)
+                : F("Sum_In", what, Format.Duration(Elapsed));
+            return Canceled ? F("Sum_Abgebrochen", text) : text;
         }
     }
 
@@ -158,12 +164,13 @@ namespace HubeSoft.FastDelete
                     {
                         // inzwischen ganz verschwunden (z. B. von anderer Seite gelöscht)
                         e.Status = EntryStatus.Erledigt;
-                        e.Text = "nicht mehr vorhanden";
+                        e.TextSource = () => T("Job_NichtMehr");
                         e.Retryable = false;
                         continue;
                     }
                     e.Status = n.Status;
-                    e.Text = n.Status == EntryStatus.Erledigt ? $"{n.Text} (im {pass}. Durchlauf)" : n.Text;
+                    int durchlauf = pass;
+                    e.TextSource = n.Status == EntryStatus.Erledigt ? () => F("Job_ImDurchlauf", n.Text, durchlauf) : n.TextSource;
                     e.Retryable = n.Retryable;
                 }
             }
@@ -203,15 +210,16 @@ namespace HubeSoft.FastDelete
                 catch (Exception ex) when (ex is ArgumentException || ex is System.IO.IOException || ex is UnauthorizedAccessException
                                            || ex is NotSupportedException || ex is System.Security.SecurityException)
                 {
-                    Fail(er, ex.Message.Trim());
+                    string message = ex.Message.Trim();
+                    Fail(er, () => message);
                     continue;
                 }
                 var existing = expanded.Where(PathRules.Exists).ToList();
-                if (existing.Count == 0) { er.Status = EntryStatus.Uebersprungen; er.Text = "nicht vorhanden"; continue; }
+                if (existing.Count == 0) { er.Status = EntryStatus.Uebersprungen; er.TextSource = () => T("Job_NichtVorhanden"); continue; }
                 foreach (string p in existing)
                 {
                     string reason = PathRules.ProtectedReason(p);
-                    if (reason != null) { Fail(er, "geschützt: " + reason); continue; }
+                    if (reason != null) { Fail(er, () => F("Job_Geschuetzt", PathRules.ProtectedReason(p))); continue; }
                     if (!owners.ContainsKey(p)) { owners[p] = er; er.Paths.Add(p); }
                 }
             }
@@ -235,7 +243,7 @@ namespace HubeSoft.FastDelete
                 if (o.Mode == DeleteMode.Endgueltig) permanent.Add(p);
                 else if (PathRules.CanRecycle(p)) recycle.Add(p);
                 else if (o.PermanentWithoutBin) permanent.Add(p);
-                else Fail(owners[p], "kein Papierkorb auf Netzlaufwerken und Wechseldatenträgern – Löschart „endgültig“ wählen");
+                else Fail(owners[p], () => T("Job_KeinPapierkorb"));
             }
 
             // 4. Ausführen
@@ -276,9 +284,9 @@ namespace HubeSoft.FastDelete
             // 5. Ergebnis je Eintrag
             foreach (EntryResult er in result.Entries)
             {
-                if (er.Status == EntryStatus.Uebersprungen || er.Paths.Count == 0) { if (er.Text == null) Fail(er, "nichts gelöscht"); continue; }
+                if (er.Status == EntryStatus.Uebersprungen || er.Paths.Count == 0) { if (er.TextSource == null) Fail(er, () => T("Job_Nichts")); continue; }
                 int ok = 0, bin = 0, kept = 0;
-                string error = null;
+                Func<string> error = null;
                 bool canceled = false;
                 foreach (string p in er.Paths)
                 {
@@ -286,38 +294,40 @@ namespace HubeSoft.FastDelete
                     if (itemResults.TryGetValue(root, out ItemResult ir))
                     {
                         if (ir.Deleted) { ok++; if (recycledPaths.Contains(root)) bin++; }
-                        else if (ir.Error == "abgebrochen") canceled = true;
-                        else if (ir.Error == null && ir.ReadOnlyKept > 0) kept += ir.ReadOnlyKept;
-                        else error = error ?? ir.Error;
+                        else if (ir.Aborted) canceled = true;
+                        else if (ir.ErrorText == null && ir.ReadOnlyKept > 0) kept += ir.ReadOnlyKept;
+                        else error = error ?? ir.ErrorText;
                     }
                     else if (result.Canceled) canceled = true;
-                    else if (er.Status != EntryStatus.Fehler) error = error ?? "nicht bearbeitet";
+                    else if (er.Status != EntryStatus.Fehler) error = error ?? (() => T("Job_NichtBearbeitet"));
                 }
                 if (er.Status == EntryStatus.Fehler && ok == 0) continue;   // z. B. kein Papierkorb, geschützt
                 if (error != null) { Fail(er, error); er.Retryable = true; }
-                else if (canceled) { er.Status = EntryStatus.Abgebrochen; er.Text = "abgebrochen"; }
+                else if (canceled) { er.Status = EntryStatus.Abgebrochen; er.TextSource = () => T("Job_Abgebrochen"); }
                 else if (kept > 0)
                 {
                     er.Status = EntryStatus.Teilweise;
                     er.ReadOnlyKept = kept;
-                    er.Text = $"{Format.N(kept)} schreibgeschützte {(kept == 1 ? "Datei" : "Dateien")} nicht gelöscht";
+                    int stehen = kept;
+                    er.TextSource = () => F(stehen == 1 ? "Sum_EineGeschuetzte" : "Sum_Geschuetzte", Format.N(stehen));
                 }
                 else
                 {
                     er.Status = EntryStatus.Erledigt;
-                    string what = bin == ok ? "in den Papierkorb" : bin == 0 ? "endgültig gelöscht" : "gelöscht (teils Papierkorb)";
-                    er.Text = ok == 1 ? what : $"{ok} Elemente {what}";
+                    string what = bin == ok ? "Job_Papierkorb" : bin == 0 ? "Job_Endgueltig" : "Job_Gemischt";
+                    int anzahl = ok;
+                    er.TextSource = () => anzahl == 1 ? T(what) : F("Job_Elemente", anzahl, T(what));
                 }
             }
             result.End = DateTime.Now;
             return result;
         }
 
-        private static void Fail(EntryResult er, string text)
+        private static void Fail(EntryResult er, Func<string> text)
         {
-            if (er.Status == EntryStatus.Fehler && er.Text != null) return;   // erster Fehler bleibt stehen
+            if (er.Status == EntryStatus.Fehler && er.TextSource != null) return;   // erster Fehler bleibt stehen
             er.Status = EntryStatus.Fehler;
-            er.Text = text;
+            er.TextSource = text;
         }
 
         private static void Take(RunResult total, DeleteResult r, Dictionary<string, ItemResult> items)

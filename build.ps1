@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
   Baut HS-FastDelete.exe (64 Bit) und erstellt die Weitergabe-Pakete:
-    dist\HS-FastDelete\             (HS-FastDelete.exe, HS-fDel.exe, HSFastDelete.Core.dll, LICENSE.txt, ReadMe.txt)
+    dist\HS-FastDelete\             (HS-FastDelete.exe, HS-fDel.exe, HSFastDelete.Core.dll, LICENSE.txt, ReadMe*.txt je Sprache)
     dist\HS-FastDelete.zip          (portable Version)
     dist\HS-FastDelete_Setup.exe    (Installationsprogramm, benötigt Inno Setup 6)
   Die Dateinamen enthalten bewusst keine Versionsnummer; ein neuer Build ersetzt den alten.
@@ -23,12 +23,17 @@ $prog    = ([xml](Get-Content -LiteralPath $projekt -Raw -Encoding UTF8)).Projec
 if (-not $version) { throw "<Version> fehlt in $props." }
 if (-not $prog)    { throw "<AssemblyName> fehlt in $projekt." }
 
-# ReadMe muss zur Version passen (Kopfzeile und Versionsliste)
-$readme = Get-Content -LiteralPath (Join-Path $root 'ReadMe.txt') -Raw -Encoding UTF8
+# Alle vier ReadMe-Dateien müssen zur Version passen (Kopfzeile und Versionsliste)
 $v = [regex]::Escape($version)
-if ($readme -notmatch "(?m)^$([regex]::Escape($prog)) $v\s*$" -or $readme -notmatch "(?m)^$v\s") {
-    throw "ReadMe.txt nennt '$prog $version' nicht in Kopfzeile und Versionsliste – bitte nachtragen."
+foreach ($datei in 'ReadMe.txt', 'ReadMe.de.txt', 'ReadMe.es.txt', 'ReadMe.fr.txt') {
+    $readme = Get-Content -LiteralPath (Join-Path $root $datei) -Raw -Encoding UTF8
+    if ($readme -notmatch "(?m)^$([regex]::Escape($prog)) $v\s*$" -or $readme -notmatch "(?m)^$v\s") {
+        throw "$datei nennt '$prog $version' nicht in Kopfzeile und Versionsliste – bitte nachtragen."
+    }
 }
+
+# Texte: alle Schlüssel in allen vier Sprachen, gleiche Platzhalter
+& (Join-Path $root 'tools\Pruefe-Sprachen.ps1')
 
 $tests = Join-Path $root 'tests'
 if (-not $OhneTests -and (Test-Path -LiteralPath $tests)) {

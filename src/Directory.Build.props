@@ -12,11 +12,13 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
 
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
+    <!-- Texte ohne Sprachkennung (Texte.resx) sind englisch -->
+    <NeutralLanguage>en</NeutralLanguage>
     <Product>HS-FastDelete</Product>
     <Company>HubeSoft</Company>
     <Authors>HubeSoft</Authors>
-    <Copyright>Copyright © 2026 HubeSoft – MIT-Lizenz</Copyright>
+    <Copyright>Copyright © 2026 HubeSoft – MIT License</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://hubesoft.de/projekte/hs-fastdelete/</PackageProjectUrl>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

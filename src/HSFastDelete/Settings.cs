@@ -12,7 +12,7 @@ namespace HubeSoft.FastDelete
     /// </summary>
     internal static class Settings
     {
-        private static readonly string FilePath = Path.Combine(AppInfo.DataFolder, "einstellungen.ini");
+        private static readonly string FilePath = AppInfo.SettingsFile;
 
         private const string ThemeKey = "Darstellung";
 
@@ -20,6 +20,13 @@ namespace HubeSoft.FastDelete
             Enum.TryParse(Get(ThemeKey), true, out ThemeMode mode) ? mode : ThemeMode.System;
 
         public static void SaveTheme(ThemeMode mode) => Set(ThemeKey, mode.ToString());
+
+        private const string LanguageKey = "Sprache";
+
+        /// <summary>Gewählte Sprache; Standard: wie Windows.</summary>
+        public static string LoadLanguage() => Get(LanguageKey) ?? Sprache.System;
+
+        public static void SaveLanguage(string code) => Set(LanguageKey, code);
 
         private const string ModeKey = "Loeschart";
         private const string ParallelKey = "Parallel";

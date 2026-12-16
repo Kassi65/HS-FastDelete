@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Darstellung_Menu" xml:space="preserve"><value>&amp;Apariencia</value></data>
+  <data name="Darstellung_System" xml:space="preserve"><value>&amp;Sistema (como Windows)</value></data>
+  <data name="Darstellung_Hell" xml:space="preserve"><value>&amp;Claro</value></data>
+  <data name="Darstellung_Dunkel" xml:space="preserve"><value>&amp;Oscuro</value></data>
+  <data name="Darstellung_Kontrast" xml:space="preserve"><value>Hay un tema de contraste de Windows activo que tiene prioridad.</value></data>
+  <data name="Sprache_Menu" xml:space="preserve"><value>&amp;Idioma</value></data>
+  <data name="Sprache_System" xml:space="preserve"><value>Como &amp;Windows</value></data>
+  <data name="Knopf_Druecken" xml:space="preserve"><value>Pulsar</value></data>
+</root>

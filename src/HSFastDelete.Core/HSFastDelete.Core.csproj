@@ -14,4 +14,9 @@
     <InternalsVisibleTo Include="HSFastDelete.Tests" />
   </ItemGroup>
 
+  <!-- Sprachwahl aus dem HubeSoft-Design: hier übersetzt, damit auch die Befehlszeile sie nutzt -->
+  <ItemGroup>
+    <Compile Include="..\HSFastDelete\Design\Sprache.cs" Link="Sprache.cs" />
+  </ItemGroup>
+
 </Project>

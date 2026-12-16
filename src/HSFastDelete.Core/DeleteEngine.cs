@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
+using static HubeSoft.FastDelete.Texte;
 
 namespace HubeSoft.FastDelete
 {
@@ -71,9 +72,12 @@ namespace HubeSoft.FastDelete
 
     public sealed class DeleteError
     {
-        public DeleteError(string path, string message) { Path = path; Message = message; }
+        private readonly Func<string> message;
+        public DeleteError(string path, string message) : this(path, () => message) { }
+        /// <summary>Meldung, die einem Sprachwechsel folgt.</summary>
+        public DeleteError(string path, Func<string> message) { Path = path; this.message = message; }
         public string Path { get; }
-        public string Message { get; }
+        public string Message => message();
         public override string ToString() => Path + ": " + Message;
     }
 
@@ -84,7 +88,10 @@ namespace HubeSoft.FastDelete
         public string Path { get; }
         public bool Deleted { get; internal set; }
         /// <summary>Kurzer Fehlertext, falls das Element (ganz oder teilweise) nicht gelöscht wurde.</summary>
-        public string Error { get; internal set; }
+        public string Error => ErrorText?.Invoke();
+        internal Func<string> ErrorText { get; set; }
+        /// <summary>Wurde das Element wegen eines Abbruchs nicht (ganz) gelöscht?</summary>
+        internal bool Aborted { get; set; }
         /// <summary>Darin stehen gelassene schreibgeschützte Dateien (ist das der einzige Grund, bleibt <see cref="Error"/> leer).</summary>
         public int ReadOnlyKept => readOnlyKept;
         internal int readOnlyKept;
@@ -231,11 +238,13 @@ namespace HubeSoft.FastDelete
                 lock (readOnlyFiles) result.ReadOnlyFiles.AddRange(readOnlyFiles);
                 result.ReadOnlyCount = readOnlyCount;
                 foreach (ItemResult i in result.Items)
-                    if (!i.Deleted && i.Error == null)
+                    if (!i.Deleted && i.ErrorText == null)
                     {
                         // blieb nur wegen schreibgeschützter Dateien stehen? Dann kein Fehler.
                         if (!result.Canceled && i.ReadOnlyKept > 0 && !HasErrorsUnder(i.Path, result)) continue;
-                        i.Error = result.Canceled ? "abgebrochen" : "nicht vollständig gelöscht";
+                        i.Aborted = result.Canceled;
+                        if (result.Canceled) i.ErrorText = () => T("Job_Abgebrochen");
+                        else i.ErrorText = () => T("Err_Unvollstaendig");
                     }
                 Report(progress);
                 return result;
@@ -348,7 +357,7 @@ namespace HubeSoft.FastDelete
 
             private void RootError(ItemResult item, string path, string message)
             {
-                item.Error = message;
+                item.ErrorText = () => message;
                 AddError(path, message);
                 Interlocked.Increment(ref itemsDone);
             }

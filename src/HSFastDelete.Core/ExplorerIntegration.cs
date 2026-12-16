@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using Microsoft.Win32;
+using static HubeSoft.FastDelete.Texte;
 
 namespace HubeSoft.FastDelete
 {
@@ -12,7 +13,8 @@ namespace HubeSoft.FastDelete
     /// </summary>
     public static class ExplorerIntegration
     {
-        public const string MenuText = "Mit HS-FastDelete löschen";
+        /// <summary>Menütext in der aktiven Sprache.</summary>
+        public static string MenuText => T("Menue_Kontext");
         private const string VerbName = "HS-FastDelete";
         private static readonly string[] Classes = { "*", "Directory" };
 
@@ -21,7 +23,7 @@ namespace HubeSoft.FastDelete
         /// <summary>Trägt den Menüeintrag für die angegebene Oberflächen-exe ein.</summary>
         public static void Install(string guiExe)
         {
-            if (!File.Exists(guiExe)) throw new FileNotFoundException("Das Programm wurde nicht gefunden.", guiExe);
+            if (!File.Exists(guiExe)) throw new FileNotFoundException(T("Kontext_ProgrammFehlt"), guiExe);
             foreach (string cls in Classes)
             {
                 using (RegistryKey k = Registry.CurrentUser.CreateSubKey(KeyPath(cls)))
@@ -36,13 +38,23 @@ namespace HubeSoft.FastDelete
             }
         }
 
+        /// <summary>
+        /// Schreibt nach einem Sprachwechsel nur den Menütext eines vorhandenen Eintrags neu (Pfad und
+        /// Befehl bleiben). Einträge „für alle Benutzer“ (HKLM) bleiben unverändert.
+        /// </summary>
+        public static void UpdateMenuText()
+        {
+            foreach (string cls in Classes)
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(KeyPath(cls), writable: true))
+                    if (k?.GetValue("MUIVerb") != null) k.SetValue("MUIVerb", MenuText);
+        }
+
         public static void Uninstall()
         {
             foreach (string cls in Classes)
                 Registry.CurrentUser.DeleteSubKeyTree(KeyPath(cls), throwOnMissingSubKey: false);
             if (IsInstalled())
-                throw new InvalidOperationException("Der Eintrag wurde bei der Installation für alle Benutzer angelegt. " +
-                    "Er lässt sich nur über eine Neuinstallation (ohne „Kontextmenü“) oder die Deinstallation entfernen.");
+                throw new InvalidOperationException(T("Kontext_AlleBenutzer"));
         }
 
         /// <summary>Ist der Eintrag vorhanden (für diesen Benutzer oder für alle)?</summary>

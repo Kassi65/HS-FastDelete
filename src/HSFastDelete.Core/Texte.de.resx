@@ -1,0 +1,336 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Beschreibung" xml:space="preserve"><value>Dateien und Ordner blitzschnell löschen – endgültig oder in den Papierkorb</value></data>
+  <data name="Menuezeile" xml:space="preserve"><value>Menüzeile</value></data>
+  <data name="Menu_Datei" xml:space="preserve"><value>&amp;Datei</value></data>
+  <data name="Menu_Darstellung" xml:space="preserve"><value>D&amp;arstellung</value></data>
+  <data name="Menu_Sprache" xml:space="preserve"><value>S&amp;prache</value></data>
+  <data name="Menu_Extras" xml:space="preserve"><value>E&amp;xtras</value></data>
+  <data name="Menu_Hilfe" xml:space="preserve"><value>&amp;Hilfe</value></data>
+  <data name="Menu_Neu" xml:space="preserve"><value>&amp;Neu</value></data>
+  <data name="Menu_Oeffnen" xml:space="preserve"><value>Vorgabe &amp;öffnen …</value></data>
+  <data name="Menu_Speichern" xml:space="preserve"><value>Vorgabe &amp;speichern</value></data>
+  <data name="Menu_SpeichernUnter" xml:space="preserve"><value>Vorgabe speichern &amp;unter …</value></data>
+  <data name="Menu_Dateien" xml:space="preserve"><value>Dateien &amp;hinzufügen …</value></data>
+  <data name="Menu_Ordner" xml:space="preserve"><value>&amp;Ordner hinzufügen …</value></data>
+  <data name="Menu_Leeren" xml:space="preserve"><value>Liste &amp;leeren</value></data>
+  <data name="Menu_Protokollordner" xml:space="preserve"><value>&amp;Protokollordner öffnen</value></data>
+  <data name="Menu_Beenden" xml:space="preserve"><value>&amp;Beenden</value></data>
+  <data name="Menu_Nachfragen" xml:space="preserve"><value>Vor dem endgültigen Löschen &amp;nachfragen</value></data>
+  <data name="Menu_Schreibschutz" xml:space="preserve"><value>&amp;Schreibgeschützte Dateien löschen (Schreibschutz aufheben)</value></data>
+  <data name="Menu_Explorer" xml:space="preserve"><value>Im &amp;Explorer-Kontextmenü eintragen</value></data>
+  <data name="Menu_Aufgabe" xml:space="preserve"><value>Aufruf für die &amp;Aufgabenplanung kopieren</value></data>
+  <data name="Menu_Befehlszeile" xml:space="preserve"><value>Befehls&amp;zeile und Automatisierung …</value></data>
+  <data name="Menu_Webseite" xml:space="preserve"><value>&amp;Programmseite auf hubesoft.de</value></data>
+  <data name="Menu_Readme" xml:space="preserve"><value>Programmbeschreibung auf &amp;GitHub (README)</value></data>
+  <data name="Menu_Ueber" xml:space="preserve"><value>Ü&amp;ber {0} …</value></data>
+  <data name="Karte_Elemente" xml:space="preserve"><value>Zu löschende Elemente</value></data>
+  <data name="Knopf_Dateien" xml:space="preserve"><value>Da&amp;teien hinzufügen …</value></data>
+  <data name="Knopf_Ordner" xml:space="preserve"><value>&amp;Ordner hinzufügen …</value></data>
+  <data name="Knopf_Entfernen" xml:space="preserve"><value>Markierte &amp;entfernen</value></data>
+  <data name="Spalte_Pfad" xml:space="preserve"><value>Pfad</value></data>
+  <data name="Spalte_Art" xml:space="preserve"><value>Art</value></data>
+  <data name="Spalte_Ergebnis" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="Liste_Info" xml:space="preserve"><value>Dateien und Ordner, die gelöscht werden sollen, mit dem Ergebnis. Entf entfernt markierte Einträge aus der Liste.</value></data>
+  <data name="Ablage_Haupt" xml:space="preserve"><value>Dateien und Ordner hierher ziehen</value></data>
+  <data name="Ablage_Unter" xml:space="preserve"><value>oder hier klicken, um Ordner auszuwählen</value></data>
+  <data name="Ablage_Name" xml:space="preserve"><value>Ordner hinzufügen – oder Dateien und Ordner hierher ziehen</value></data>
+  <data name="Feld_Loeschart" xml:space="preserve"><value>Löschart:</value></data>
+  <data name="Wahl_Papierkorb" xml:space="preserve"><value>In den Papier&amp;korb</value></data>
+  <data name="Wahl_Endgueltig" xml:space="preserve"><value>E&amp;ndgültig löschen</value></data>
+  <data name="Feld_Gleichzeitig" xml:space="preserve"><value>&amp;Gleichzeitig:</value></data>
+  <data name="Name_Gleichzeitig" xml:space="preserve"><value>Gleichzeitig</value></data>
+  <data name="Wahl_Automatisch" xml:space="preserve"><value>automatisch</value></data>
+  <data name="Hinweis_Threads" xml:space="preserve"><value>Threads beim endgültigen Löschen; automatisch passt sich dem Laufwerk an</value></data>
+  <data name="Feld_Wiederholen" xml:space="preserve"><value>&amp;Wiederholen:</value></data>
+  <data name="Name_Wiederholen" xml:space="preserve"><value>Wiederholen</value></data>
+  <data name="Hinweis_Wiederholen" xml:space="preserve"><value>weitere Durchläufe nach Fehlern, bis keine mehr auftreten (0 = keine, höchstens 100)</value></data>
+  <data name="Feld_Danach" xml:space="preserve"><value>Danach:</value></data>
+  <data name="Option_Schliessen" xml:space="preserve"><value>Fenster nach fehlerfreiem Löschen &amp;schließen</value></data>
+  <data name="Info_Endgueltig" xml:space="preserve"><value>Ohne Papierkorb – lässt sich nicht rückgängig machen. Auf Netzlaufwerken die einzige Möglichkeit.</value></data>
+  <data name="Info_Schliessen" xml:space="preserve"><value>Schließt das Fenster, wenn alles ohne Fehler gelöscht wurde</value></data>
+  <data name="Knopf_Protokoll" xml:space="preserve"><value>Protokoll an&amp;zeigen</value></data>
+  <data name="Info_Protokoll" xml:space="preserve"><value>Öffnet das Protokoll des letzten Löschvorgangs</value></data>
+  <data name="Knopf_Loeschen" xml:space="preserve"><value>&amp;Löschen</value></data>
+  <data name="Knopf_Abbrechen" xml:space="preserve"><value>Abbre&amp;chen</value></data>
+  <data name="Name_AktuellerOrdner" xml:space="preserve"><value>Aktueller Ordner</value></data>
+  <data name="Name_Fortschritt" xml:space="preserve"><value>Fortschritt</value></data>
+  <data name="Status_Bereit" xml:space="preserve"><value>Bereit.</value></data>
+  <data name="Titel_Vorgabe" xml:space="preserve"><value>Vorgabe: {0}</value></data>
+  <data name="Titel_VorgabeGeaendert" xml:space="preserve"><value>Vorgabe: {0} (geändert)</value></data>
+  <data name="Vorgabe_NichtOeffnen" xml:space="preserve"><value>Die Vorgabe kann nicht geöffnet werden:
+{0}
+
+{1}</value></data>
+  <data name="Status_VorgabeGeoeffnet" xml:space="preserve"><value>Vorgabe „{0}“ geöffnet.</value></data>
+  <data name="Status_VorgabeGespeichert" xml:space="preserve"><value>Vorgabe „{0}“ gespeichert.</value></data>
+  <data name="Dialog_VorgabeOeffnen" xml:space="preserve"><value>Vorgabe öffnen</value></data>
+  <data name="Dialog_VorgabeSpeichern" xml:space="preserve"><value>Vorgabe speichern</value></data>
+  <data name="Datei_Vorschlag" xml:space="preserve"><value>Aufräumen.fdel</value></data>
+  <data name="Liste_LeerSpeichern" xml:space="preserve"><value>Die Liste ist leer – es gibt nichts zu speichern.</value></data>
+  <data name="Vorgabe_NichtSpeichern" xml:space="preserve"><value>Die Vorgabe kann nicht gespeichert werden:
+{0}</value></data>
+  <data name="Frage_Aenderungen" xml:space="preserve"><value>Die Vorgabe „{0}“ wurde geändert. Änderungen speichern?</value></data>
+  <data name="Aufgabe_Text" xml:space="preserve"><value>Der Aufruf steht in der Zwischenablage:
+
+{0}
+
+In der Windows-Aufgabenplanung („Einfache Aufgabe erstellen“ › Aktion „Programm starten“) den Teil in den ersten Anführungszeichen als Programm und den Rest als Argumente eintragen.
+
+Mit Fenster statt ohne: HS-FastDelete.exe "&lt;Vorgabe&gt;" /auto</value></data>
+  <data name="Aufgabe_Titel" xml:space="preserve"><value>{0} – Aufgabenplanung</value></data>
+  <data name="Dialog_Dateien" xml:space="preserve"><value>Dateien zum Löschen auswählen</value></data>
+  <data name="Dialog_Ordner" xml:space="preserve"><value>Ordner zum Löschen auswählen (samt Inhalt)</value></data>
+  <data name="Art_Muster" xml:space="preserve"><value>Muster</value></data>
+  <data name="Art_NichtVorhanden" xml:space="preserve"><value>nicht vorhanden</value></data>
+  <data name="Art_Ordner" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Art_Datei" xml:space="preserve"><value>Datei</value></data>
+  <data name="Art_Verknuepfung" xml:space="preserve"><value>Verknüpfung</value></data>
+  <data name="Art_VerknuepfterOrdner" xml:space="preserve"><value>Verknüpfter Ordner</value></data>
+  <data name="Laufwerk_Netz" xml:space="preserve"><value>{0} · Netzlaufwerk</value></data>
+  <data name="Laufwerk_Wechsel" xml:space="preserve"><value>{0} · Wechseldatenträger</value></data>
+  <data name="Meldung_Geschuetzt" xml:space="preserve"><value>Diese Elemente werden zum Schutz nicht gelöscht:</value></data>
+  <data name="Status_NichtGefunden" xml:space="preserve"><value>Nicht gefunden: {0}</value></data>
+  <data name="Status_MehrereNichtGefunden" xml:space="preserve"><value>{0} Elemente wurden nicht gefunden.</value></data>
+  <data name="Ein_Eintrag" xml:space="preserve"><value>1 Eintrag</value></data>
+  <data name="Anzahl_Eintraege" xml:space="preserve"><value>{0:N0} Einträge</value></data>
+  <data name="Hinweis_Wiederherstellbar" xml:space="preserve"><value>lässt sich im Papierkorb wiederherstellen</value></data>
+  <data name="Hinweis_Unwiderruflich" xml:space="preserve"><value>lässt sich nicht rückgängig machen</value></data>
+  <data name="Hinweis_OhneRueckfrage" xml:space="preserve"><value>lässt sich nicht rückgängig machen – ohne Rückfrage (Extras)</value></data>
+  <data name="Hinweis_EinNurEndgueltig" xml:space="preserve"><value>1 Element liegt auf einem Netzlaufwerk oder Wechseldatenträger: nur endgültig möglich</value></data>
+  <data name="Hinweis_NurEndgueltig" xml:space="preserve"><value>{0} Elemente liegen auf einem Netzlaufwerk oder Wechseldatenträger: nur endgültig möglich</value></data>
+  <data name="Hinweis_KeinPapierkorb" xml:space="preserve"><value>Netzlaufwerke und Wechseldatenträger haben keinen Papierkorb</value></data>
+  <data name="Status_Nachfragen" xml:space="preserve"><value>Vor dem endgültigen Löschen wird wieder nachgefragt.</value></data>
+  <data name="Status_OhneRueckfrage" xml:space="preserve"><value>Endgültiges Löschen startet ab jetzt ohne Rückfrage.</value></data>
+  <data name="Status_SchreibschutzAn" xml:space="preserve"><value>Schreibgeschützte Dateien werden beim endgültigen Löschen mitgelöscht (Schreibschutz wird aufgehoben).</value></data>
+  <data name="Status_SchreibschutzAus" xml:space="preserve"><value>Schreibgeschützte Dateien bleiben beim endgültigen Löschen stehen und stehen im Protokoll.</value></data>
+  <data name="Cli_Titel" xml:space="preserve"><value>{0}.exe – Befehlszeile und Automatisierung</value></data>
+  <data name="Cli_ImFenster" xml:space="preserve"><value>Im Fenster ausführen und danach schließen:
+  HS-FastDelete.exe &lt;Vorgabe.fdel&gt; /auto</value></data>
+  <data name="Status_Abbruch" xml:space="preserve"><value>Wird abgebrochen …</value></data>
+  <data name="Status_Wartet" xml:space="preserve"><value>wartet</value></data>
+  <data name="Status_Laeuft" xml:space="preserve"><value>Löschen läuft …</value></data>
+  <data name="Status_WirdGeloescht" xml:space="preserve"><value>wird gelöscht …</value></data>
+  <data name="Aufruf_Automatisch" xml:space="preserve"><value>automatisch (Vorgabe)</value></data>
+  <data name="Aufruf_Explorer" xml:space="preserve"><value>Explorer-Kontextmenü</value></data>
+  <data name="Aufruf_Fenster" xml:space="preserve"><value>Fenster</value></data>
+  <data name="Aufruf_Befehlszeile" xml:space="preserve"><value>Befehlszeile</value></data>
+  <data name="Fehler_Zeile" xml:space="preserve"><value>Fehler: {0}</value></data>
+  <data name="Fehler_Weitere" xml:space="preserve"><value>Fehler: {0} (und {1} weitere – siehe Protokoll)</value></data>
+  <data name="Status_ProtokollFehlt" xml:space="preserve"><value>Das Protokoll konnte nicht geschrieben werden.</value></data>
+  <data name="Durchlauf" xml:space="preserve"><value>Durchlauf {0}: </value></data>
+  <data name="Fortschritt_Papierkorb" xml:space="preserve"><value>Papierkorb: {0} von {1} Elementen</value></data>
+  <data name="Fortschritt_Geloescht" xml:space="preserve"><value>{0} Dateien und {1} Ordner gelöscht ({2})</value></data>
+  <data name="Fortschritt_Fehler" xml:space="preserve"><value>, {0} Fehler</value></data>
+  <data name="Frage_EinOhnePapierkorb" xml:space="preserve"><value>Dieses Element liegt auf einem Netzlaufwerk oder Wechseldatenträger. Dort gibt es keinen Papierkorb.</value></data>
+  <data name="Frage_MehrereOhnePapierkorb" xml:space="preserve"><value>{0} Elemente liegen auf einem Netzlaufwerk oder Wechseldatenträger. Dort gibt es keinen Papierkorb.</value></data>
+  <data name="Frage_EinEndgueltig" xml:space="preserve"><value>Endgültig löschen?</value></data>
+  <data name="Frage_MehrereEndgueltig" xml:space="preserve"><value>Diese {0} Elemente endgültig löschen?</value></data>
+  <data name="Frage_Weitere" xml:space="preserve"><value>… und {0} weitere</value></data>
+  <data name="Frage_Unwiderruflich" xml:space="preserve"><value>Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="Frage_Abschaltbar" xml:space="preserve"><value>(Diese Rückfrage lässt sich unter Extras abschalten.)</value></data>
+  <data name="Frage_Titel" xml:space="preserve"><value>{0} – endgültig löschen</value></data>
+  <data name="Status_KeinProtokoll" xml:space="preserve"><value>Es gibt noch kein Protokoll.</value></data>
+  <data name="Protokoll_NichtOeffnen" xml:space="preserve"><value>Das Protokoll kann nicht geöffnet werden:
+{0}
+
+{1}</value></data>
+  <data name="Status_KontextEntfernt" xml:space="preserve"><value>Der Eintrag im Explorer-Kontextmenü wurde entfernt.</value></data>
+  <data name="Status_KontextEingetragen" xml:space="preserve"><value>„{0}“ steht jetzt im Kontextmenü des Explorers (Windows 11: unter „Weitere Optionen anzeigen“).</value></data>
+  <data name="Kontext_Fehler" xml:space="preserve"><value>Der Eintrag im Kontextmenü konnte nicht geändert werden:
+{0}</value></data>
+  <data name="Ueber_Text" xml:space="preserve"><value>{0}  Version {1} (64 Bit)
+{2}
+
+{3}
+Lizenztext: siehe LICENSE.txt.
+
+Programmseite: {4}
+Beschreibung: {5}
+
+Programmseite jetzt im Browser öffnen?</value></data>
+  <data name="Ueber_Titel" xml:space="preserve"><value>Über {0}</value></data>
+  <data name="Fehler_Browser" xml:space="preserve"><value>Der Browser kann nicht geöffnet werden:
+{0}
+
+Adresse: {1}</value></data>
+  <data name="Hilfe_Titel" xml:space="preserve"><value>{0} – Hilfe</value></data>
+  <data name="Hilfe_Text" xml:space="preserve"><value>Aufruf:  HS-FastDelete.exe [Pfad ...]
+         HS-FastDelete.exe Vorgabe.fdel [/auto]
+
+ohne Parameter	öffnet die zuletzt verwendete Vorgabe (falls vorhanden).
+Pfad ...		öffnet das Fenster mit diesen Dateien und Ordnern;
+		gelöscht wird erst nach Klick auf „Löschen“.
+Vorgabe.fdel	öffnet eine gespeicherte Vorgabe.
+Vorgabe.fdel /auto	führt die Vorgabe sofort ohne Rückfrage aus und schließt
+		das Fenster danach – z. B. für die Windows-Aufgabenplanung.
+/lang:de|en|es|fr	Sprache für diesen Start.
+
+Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen, 3 = Vorgabe ungültig.
+
+Ohne Fenster (für Skripte) gibt es die Befehlszeile:
+HS-fDel.exe &lt;Pfad&gt; [/permanent] [/yes] … (Hilfe: HS-fDel.exe /?)</value></data>
+  <data name="Vorgabe_NichtGefunden" xml:space="preserve"><value>Die Vorgabe „{0}“ wurde nicht gefunden.</value></data>
+  <data name="Auto_BrauchtVorgabe" xml:space="preserve"><value>/auto braucht eine Vorgabe (*.fdel).</value></data>
+  <data name="Menue_Kontext" xml:space="preserve"><value>Mit HS-FastDelete löschen</value></data>
+  <data name="Einheiten" xml:space="preserve"><value>Bytes|KB|MB|GB|TB</value></data>
+  <data name="Rate_Elemente" xml:space="preserve"><value>{0} Elemente/s</value></data>
+  <data name="Sum_EinElement" xml:space="preserve"><value>{0} Element in den Papierkorb verschoben</value></data>
+  <data name="Sum_Elemente" xml:space="preserve"><value>{0} Elemente in den Papierkorb verschoben</value></data>
+  <data name="Sum_Endgueltig" xml:space="preserve"><value>{0} {1} und {2} {3} endgültig gelöscht ({4})</value></data>
+  <data name="Wort_Datei" xml:space="preserve"><value>Datei</value></data>
+  <data name="Wort_Dateien" xml:space="preserve"><value>Dateien</value></data>
+  <data name="Wort_EinOrdner" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Wort_Ordner" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Sum_EineGeschuetzte" xml:space="preserve"><value>{0} schreibgeschützte Datei nicht gelöscht</value></data>
+  <data name="Sum_Geschuetzte" xml:space="preserve"><value>{0} schreibgeschützte Dateien nicht gelöscht</value></data>
+  <data name="Sum_EinFehlend" xml:space="preserve"><value>{0} Eintrag nicht vorhanden</value></data>
+  <data name="Sum_Fehlend" xml:space="preserve"><value>{0} Einträge nicht vorhanden</value></data>
+  <data name="Sum_EinFehler" xml:space="preserve"><value>{0} Fehler</value></data>
+  <data name="Sum_Fehler" xml:space="preserve"><value>{0} Fehler</value></data>
+  <data name="Sum_Nichts" xml:space="preserve"><value>Nichts gelöscht</value></data>
+  <data name="Sum_In" xml:space="preserve"><value>{0} in {1}.</value></data>
+  <data name="Sum_InDurchlaeufen" xml:space="preserve"><value>{0} in {1} ({2} Durchläufe).</value></data>
+  <data name="Sum_Abgebrochen" xml:space="preserve"><value>Abgebrochen. {0}</value></data>
+  <data name="Log_Titel" xml:space="preserve"><value>{0} {1} – Protokoll</value></data>
+  <data name="Log_Vorgabe" xml:space="preserve"><value>Vorgabe</value></data>
+  <data name="Log_Keine" xml:space="preserve"><value>(keine)</value></data>
+  <data name="Log_Aufruf" xml:space="preserve"><value>Aufruf</value></data>
+  <data name="Log_Loeschart" xml:space="preserve"><value>Löschart</value></data>
+  <data name="Modus_Endgueltig" xml:space="preserve"><value>endgültig löschen</value></data>
+  <data name="Modus_Papierkorb" xml:space="preserve"><value>in den Papierkorb</value></data>
+  <data name="Log_Schreibschutz" xml:space="preserve"><value>Schreibschutz</value></data>
+  <data name="Log_SchutzAufheben" xml:space="preserve"><value>aufheben und Dateien löschen</value></data>
+  <data name="Log_SchutzBleibt" xml:space="preserve"><value>schreibgeschützte Dateien nicht löschen</value></data>
+  <data name="Log_Gestartet" xml:space="preserve"><value>Gestartet</value></data>
+  <data name="Log_Beendet" xml:space="preserve"><value>Beendet</value></data>
+  <data name="Log_Dauer" xml:space="preserve"><value>Dauer</value></data>
+  <data name="Log_Threads" xml:space="preserve"><value>Threads</value></data>
+  <data name="Log_Durchlaeufe" xml:space="preserve"><value>Durchläufe</value></data>
+  <data name="Log_DurchlaeufeWert" xml:space="preserve"><value>{0} (Erstlauf mit {1} Fehlern, danach Wiederholungen)</value></data>
+  <data name="Log_Eintraege" xml:space="preserve"><value>Einträge:</value></data>
+  <data name="Log_Ergebnis" xml:space="preserve"><value>Ergebnis: {0}</value></data>
+  <data name="Log_Fehler" xml:space="preserve"><value>Fehler ({0}):</value></data>
+  <data name="Log_FehlerGekuerzt" xml:space="preserve"><value>Fehler ({0}, die ersten {1}):</value></data>
+  <data name="Log_Geschuetzte" xml:space="preserve"><value>Schreibgeschützte Dateien ({0}):</value></data>
+  <data name="Log_GeschuetzteGekuerzt" xml:space="preserve"><value>Schreibgeschützte Dateien ({0}, die ersten {1}):</value></data>
+  <data name="Log_Behalten" xml:space="preserve"><value>nicht gelöscht (mitlöschen: Extras &gt; Schreibgeschützte Dateien löschen bzw. /readonly):</value></data>
+  <data name="Log_Geloescht" xml:space="preserve"><value>Schreibschutz aufgehoben und gelöscht:</value></data>
+  <data name="Stat_Erledigt" xml:space="preserve"><value>erledigt</value></data>
+  <data name="Stat_Uebersprungen" xml:space="preserve"><value>übersprungen</value></data>
+  <data name="Stat_Abgebrochen" xml:space="preserve"><value>abgebrochen</value></data>
+  <data name="Stat_Teilweise" xml:space="preserve"><value>teilweise</value></data>
+  <data name="Stat_Fehler" xml:space="preserve"><value>Fehler</value></data>
+  <data name="Job_NichtMehr" xml:space="preserve"><value>nicht mehr vorhanden</value></data>
+  <data name="Job_ImDurchlauf" xml:space="preserve"><value>{0} (im {1}. Durchlauf)</value></data>
+  <data name="Job_NichtVorhanden" xml:space="preserve"><value>nicht vorhanden</value></data>
+  <data name="Job_Geschuetzt" xml:space="preserve"><value>geschützt: {0}</value></data>
+  <data name="Job_KeinPapierkorb" xml:space="preserve"><value>kein Papierkorb auf Netzlaufwerken und Wechseldatenträgern – Löschart „endgültig“ wählen</value></data>
+  <data name="Job_Nichts" xml:space="preserve"><value>nichts gelöscht</value></data>
+  <data name="Job_Abgebrochen" xml:space="preserve"><value>abgebrochen</value></data>
+  <data name="Job_NichtBearbeitet" xml:space="preserve"><value>nicht bearbeitet</value></data>
+  <data name="Job_Papierkorb" xml:space="preserve"><value>in den Papierkorb</value></data>
+  <data name="Job_Endgueltig" xml:space="preserve"><value>endgültig gelöscht</value></data>
+  <data name="Job_Gemischt" xml:space="preserve"><value>gelöscht (teils Papierkorb)</value></data>
+  <data name="Job_Elemente" xml:space="preserve"><value>{0} Elemente {1}</value></data>
+  <data name="Err_Unvollstaendig" xml:space="preserve"><value>nicht vollständig gelöscht</value></data>
+  <data name="Err_KeinPapierkorbLaufwerk" xml:space="preserve"><value>Auf diesem Laufwerk gibt es keinen Papierkorb.</value></data>
+  <data name="Err_NichtGefunden" xml:space="preserve"><value>Das Element wurde nicht gefunden.</value></data>
+  <data name="Err_NichtVerschoben" xml:space="preserve"><value>nicht in den Papierkorb verschoben</value></data>
+  <data name="Fortschritt_Windows" xml:space="preserve"><value>Windows verschiebt in den Papierkorb …</value></data>
+  <data name="Err_Status" xml:space="preserve"><value>Fehler 0x{0}</value></data>
+  <data name="Pfad_Leer" xml:space="preserve"><value>Leerer Pfad.</value></data>
+  <data name="Pfad_Ungueltig" xml:space="preserve"><value>ungültiger Pfad ({0})</value></data>
+  <data name="Pfad_Platzhalter" xml:space="preserve"><value>Platzhalter sind nur im letzten Teil des Pfads erlaubt: {0}</value></data>
+  <data name="Schutz_Wurzel" xml:space="preserve"><value>Ein ganzes Laufwerk bzw. eine ganze Freigabe kann nicht gelöscht werden.</value></data>
+  <data name="Schutz_Systemordner" xml:space="preserve"><value>„{0}“ ist ein Systemordner von Windows.</value></data>
+  <data name="Schutz_Konto" xml:space="preserve"><value>„{0}“ ist ein geschützter Ordner von Windows oder des Benutzerkontos.</value></data>
+  <data name="Schutz_Baum" xml:space="preserve"><value>„{0}“ liegt in einem geschützten Systemordner ({1}).</value></data>
+  <data name="Kontext_ProgrammFehlt" xml:space="preserve"><value>Das Programm wurde nicht gefunden.</value></data>
+  <data name="Kontext_AlleBenutzer" xml:space="preserve"><value>Der Eintrag wurde bei der Installation für alle Benutzer angelegt. Er lässt sich nur über eine Neuinstallation (ohne „Kontextmenü“) oder die Deinstallation entfernen.</value></data>
+  <data name="Vorgabe_Filter" xml:space="preserve"><value>HS-FastDelete-Vorgaben (*.fdel)|*.fdel|Alle Dateien (*.*)|*.*</value></data>
+  <data name="Vorgabe_Kopf1" xml:space="preserve"><value>HS-FastDelete-Vorgabe – je Zeile ein Pfad (Platzhalter * und ? im letzten Teil erlaubt)</value></data>
+  <data name="Vorgabe_Kopf2" xml:space="preserve"><value>Ausführen: HS-fDel.exe "{0}" /yes   oder   HS-FastDelete.exe "{0}" /auto</value></data>
+  <data name="Cli_Unbekannt" xml:space="preserve"><value>Unbekannter Schalter „{0}“.</value></data>
+  <data name="Cli_Parallel" xml:space="preserve"><value>/parallel erwartet eine Zahl von 1 bis 64, z. B. /parallel:8.</value></data>
+  <data name="Cli_Retry" xml:space="preserve"><value>/retry erwartet eine Zahl von 0 bis {0}, z. B. /retry:3.</value></data>
+  <data name="Cli_Save" xml:space="preserve"><value>/save erwartet einen Dateinamen, z. B. /save:D:\Aufraeumen.fdel.</value></data>
+  <data name="Cli_Batch" xml:space="preserve"><value>/batch erwartet eine Zahl von 16 bis 1000000.</value></data>
+  <data name="Cli_Method" xml:space="preserve"><value>/method: NtRelativ, NtBeimSchliessen oder Win32Pfad.</value></data>
+  <data name="Cli_Kontext" xml:space="preserve"><value>/contextmenu erwartet :on oder :off.</value></data>
+  <data name="Cli_PfadAngeben" xml:space="preserve"><value>Bitte mindestens einen Pfad angeben.</value></data>
+  <data name="Con_KeinePfade" xml:space="preserve"><value>Die Vorgabe enthält keine Pfade.</value></data>
+  <data name="Con_PlatzhalterLeer" xml:space="preserve"><value>Zu den Platzhaltern wurde nichts gefunden.</value></data>
+  <data name="Con_NichtGefunden" xml:space="preserve"><value>{0}: nicht gefunden.</value></data>
+  <data name="Con_KeinPapierkorb" xml:space="preserve"><value>{0}: Auf Netzlaufwerken und Wechseldatenträgern gibt es keinen Papierkorb. Zum endgültigen Löschen /permanent angeben.</value></data>
+  <data name="Con_Abgebrochen" xml:space="preserve"><value>Abgebrochen – nichts gelöscht.</value></data>
+  <data name="Con_Gespeichert" xml:space="preserve"><value>Vorgabe gespeichert: {0}</value></data>
+  <data name="Con_AusfuehrenMit" xml:space="preserve"><value>Ausführen mit: {0}</value></data>
+  <data name="Con_NichtSpeichern" xml:space="preserve"><value>Die Vorgabe kann nicht gespeichert werden: {0}</value></data>
+  <data name="Con_Hilfe" xml:space="preserve"><value>Hilfe:  {0}.exe /?</value></data>
+  <data name="Con_Eingetragen" xml:space="preserve"><value>Eingetragen: „{0}“ im Kontextmenü des Explorers.</value></data>
+  <data name="Con_Win11" xml:space="preserve"><value>Windows 11: unter „Weitere Optionen anzeigen“ (Umschalt+F10).</value></data>
+  <data name="Con_BrauchtJa" xml:space="preserve"><value>Endgültiges Löschen ohne Konsole braucht /yes.</value></data>
+  <data name="Con_Endgueltig" xml:space="preserve"><value>Endgültig löschen:</value></data>
+  <data name="Con_EndgueltigMehrere" xml:space="preserve"><value>Endgültig löschen ({0} Elemente):</value></data>
+  <data name="Con_Frage" xml:space="preserve"><value>Das lässt sich nicht rückgängig machen. Fortfahren? (j/n) </value></data>
+  <data name="Con_Ja" xml:space="preserve"><value>j|ja</value></data>
+  <data name="Con_VorgabeZeile" xml:space="preserve"><value>Vorgabe: {0} ({1})</value></data>
+  <data name="Con_WeitereFehler" xml:space="preserve"><value>... und {0} weitere, siehe Protokoll.</value></data>
+  <data name="Con_Protokoll" xml:space="preserve"><value>Protokoll: {0}</value></data>
+  <data name="Con_Papierkorb" xml:space="preserve"><value>Papierkorb: {0} von {1} - {2}</value></data>
+  <data name="Con_Fortschritt" xml:space="preserve"><value>{0} Dateien, {1} Ordner gelöscht ({2}), {3} Fehler - {4}</value></data>
+  <data name="Cli_Hilfe" xml:space="preserve"><value>Aufruf:
+  HS-fDel.exe &lt;Pfad&gt; [&lt;Pfad&gt; ...] [Optionen]
+  HS-fDel.exe &lt;Vorgabe.fdel&gt; [&lt;Pfad&gt; ...] [Optionen]
+  HS-fDel.exe /contextmenu:on | /contextmenu:off
+
+  &lt;Pfad&gt;              Datei oder Ordner (samt Inhalt); mehrfach möglich.
+                      Platzhalter * und ? im letzten Teil erlaubt (z. B. C:\Temp\*.tmp).
+  &lt;Vorgabe.fdel&gt;      gespeicherte Vorgabe (Pfade und Optionen, in HS-FastDelete
+                      oder mit /save angelegt) - für wiederkehrende und
+                      geplante Löschvorgänge. Nicht vorhandene Pfade einer Vorgabe
+                      werden übersprungen (kein Fehler). Schalter überschreiben
+                      die Angaben der Vorgabe.
+
+Optionen:
+  /recycle            in den Papierkorb verschieben (Standard).
+  /permanent          endgültig löschen - auf Netzlaufwerken und
+                      Wechseldatenträgern die einzige Möglichkeit.
+  /yes                ohne Rückfrage (für Skripte).
+  /parallel:&lt;n&gt;       so viele Threads, 1-64 (Standard: automatisch).
+  /readonly           auch schreibgeschützte Dateien löschen (Schreibschutz
+                      aufheben). Ohne diesen Schalter bleiben sie stehen und
+                      werden im Protokoll aufgeführt.
+  /retry:&lt;n&gt;          nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler
+                      mehr auftreten (0-100, Standard 0).
+  /silent             keine Fortschrittsanzeige, nur das Ergebnis.
+  /save:&lt;Datei.fdel&gt;  Pfade und Optionen als Vorgabe speichern, ohne zu löschen.
+  /nolog              kein Protokoll schreiben (Standard: Protokoll unter
+                      %LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle).
+  /contextmenu:on     "Mit HS-FastDelete löschen" im Explorer-Kontextmenü eintragen
+  /contextmenu:off    und wieder austragen (für den angemeldeten Benutzer).
+  /lang:de|en|es|fr   Sprache der Meldungen (Standard: wie im Programm gewählt,
+                      sonst wie Windows).
+  /?                  diese Hilfe.
+
+Schalter dürfen mit / oder - beginnen. Pfade mit Leerzeichen in "..." setzen.
+Die deutschen Schalter früherer Versionen (/endgueltig, /ja, /ruhig ...) gelten weiter.
+Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht,
+ihr Ziel bleibt unberührt. Laufwerke und Systemordner werden nicht gelöscht.
+
+Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen (Strg+C oder Nein),
+           3 = Aufruf, Pfad oder Löschart ungültig.
+
+Beispiele:
+  HS-fDel.exe "D:\Projekte\alt"                       (in den Papierkorb)
+  HS-fDel.exe D:\Build\obj D:\Build\bin /permanent /yes
+  HS-fDel.exe \\nas\daten\temp /permanent
+  HS-fDel.exe D:\Build\obj D:\Temp\*.tmp /permanent /save:D:\Aufraeumen.fdel
+  HS-fDel.exe D:\Aufraeumen.fdel /yes /silent    (z. B. in der Windows-Aufgabenplanung)
+</value></data>
+</root>

@@ -13,7 +13,7 @@ namespace HubeSoft.Design
     /// <summary>
     /// Fenster im HubeSoft-Design. Übernimmt alles, was in jedem Programm gleich ist:
     /// Systemschrift (mindestens 10 pt), Maße über <see cref="S"/>, Titelleiste hell/dunkel,
-    /// Reaktion auf Windows-Einstellungen (App-Modus, Kontrastdesign), Menü „Darstellung“,
+    /// Reaktion auf Windows-Einstellungen (App-Modus, Kontrastdesign), Menüs „Darstellung“ und „Sprache“,
     /// Einfärben aller Steuerelemente nach Typ (<see cref="ApplyTheme"/>), Knöpfe, Zeilenraster
     /// und Statusmeldungen für Screenreader.
     /// <para>
@@ -28,6 +28,8 @@ namespace HubeSoft.Design
         private readonly HashSet<Control> themeHooks = new HashSet<Control>();
         private readonly List<ToolStripMenuItem> themeItems = new List<ToolStripMenuItem>();
         private ThemeMode themeMode;
+        private ToolStripMenuItem themeMenu;
+        private readonly Dictionary<Label, Func<string>> statusTexts = new Dictionary<Label, Func<string>>();
 
         public ThemedForm()
         {
@@ -145,7 +147,7 @@ namespace HubeSoft.Design
             {
                 item.Checked = (ThemeMode)item.Tag == themeMode;
                 item.Enabled = !p.IsHighContrast;
-                item.ToolTipText = p.IsHighContrast ? "Das Windows-Kontrastdesign ist aktiv und hat Vorrang." : null;
+                item.ToolTipText = p.IsHighContrast ? DesignTexte.T("Darstellung_Kontrast") : null;
             }
 
             foreach (Control c in Controls) ThemeControl(c, p);
@@ -227,19 +229,53 @@ namespace HubeSoft.Design
 
         /// <summary>
         /// Menü „Darstellung“ mit System (wie Windows), Hell und Dunkel. Im Windows-Kontrastdesign
-        /// ist die Auswahl gesperrt. <paramref name="text"/> enthält das Tastenkürzel.
+        /// ist die Auswahl gesperrt. Die Beschriftung setzt <see cref="ApplyTexts"/>.
         /// </summary>
-        protected ToolStripMenuItem CreateThemeMenu(string text = "D&arstellung")
+        protected ToolStripMenuItem CreateThemeMenu()
         {
-            var menu = new ToolStripMenuItem(text);
-            foreach (var (label, mode) in new[] { ("&System (wie Windows)", ThemeMode.System), ("&Hell", ThemeMode.Hell), ("D&unkel", ThemeMode.Dunkel) })
+            themeMenu = new ToolStripMenuItem();
+            foreach (ThemeMode mode in new[] { ThemeMode.System, ThemeMode.Hell, ThemeMode.Dunkel })
             {
-                var item = new ToolStripMenuItem(label) { Tag = mode };
+                var item = new ToolStripMenuItem { Tag = mode };
                 item.Click += (s, e) => ThemeMode = (ThemeMode)((ToolStripMenuItem)s).Tag;
                 themeItems.Add(item);
-                menu.DropDownItems.Add(item);
+                themeMenu.DropDownItems.Add(item);
             }
+            return themeMenu;
+        }
+
+        /// <summary>
+        /// Menü „Sprache“. Nach der Wahl werden alle Texte neu gesetzt (<see cref="ApplyTexts"/>) und
+        /// <see cref="LanguageChanged"/> ausgelöst – das Programm speichert die Auswahl.
+        /// </summary>
+        protected SprachMenu CreateLanguageMenu()
+        {
+            var menu = new SprachMenu();
+            menu.Geaendert += (s, e) =>
+            {
+                ApplyTexts();
+                if (IsHandleCreated) ApplyTheme();
+                LanguageChanged?.Invoke(this, EventArgs.Empty);
+            };
             return menu;
+        }
+
+        /// <summary>Der Benutzer hat im Menü „Sprache“ gewählt.</summary>
+        public event EventHandler LanguageChanged;
+
+        /// <summary>
+        /// Setzt alle sichtbaren Texte in der aktiven Sprache. Abgeleitete Fenster überschreiben die
+        /// Methode, rufen <c>base.ApplyTexts()</c> auf und rufen sie selbst einmal im Konstruktor auf.
+        /// </summary>
+        protected virtual void ApplyTexts()
+        {
+            if (themeMenu != null)
+            {
+                themeMenu.Text = DesignTexte.T("Darstellung_Menu");
+                foreach (ToolStripMenuItem item in themeItems)
+                    item.Text = DesignTexte.T("Darstellung_" + (ThemeMode)item.Tag);
+            }
+            foreach (var status in statusTexts) status.Key.Text = status.Value();
         }
 
         /// <summary>Startwert der Darstellung (z. B. aus den Einstellungen) – ohne Ereignis.</summary>
@@ -258,7 +294,7 @@ namespace HubeSoft.Design
         protected void PrepareButton(Button b, bool primary = false)
         {
             b.AutoSize = true;
-            b.AutoSizeMode = AutoSizeMode.GrowOnly;
+            b.AutoSizeMode = AutoSizeMode.GrowAndShrink;   // schrumpft auch beim Sprachwechsel
             b.MinimumSize = primary ? new Size(S(210), S(44)) : new Size(0, S(34));
             b.Padding = new Padding(S(10), 0, S(10), 0);
             b.TextAlign = ContentAlignment.MiddleCenter;
@@ -392,11 +428,15 @@ namespace HubeSoft.Design
             Margin = new Padding(0, 0, S(10), 0),
         };
 
-        /// <summary>Statuszeile setzen; wichtige Meldungen werden zusätzlich Screenreadern angesagt.</summary>
-        protected static void SetStatus(Label status, string text, bool announce)
+        /// <summary>
+        /// Statuszeile setzen; wichtige Meldungen werden zusätzlich Screenreadern angesagt. Der Text kommt
+        /// als Funktion, damit er nach einem Sprachwechsel neu erzeugt werden kann.
+        /// </summary>
+        protected void SetStatus(Label status, Func<string> text, bool announce)
         {
-            status.Text = text;
-            if (announce) Ui.Announce(status, text);
+            statusTexts[status] = text;
+            status.Text = text();
+            if (announce) Ui.Announce(status, status.Text);
         }
     }
 }

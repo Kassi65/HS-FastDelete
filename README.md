@@ -1,144 +1,150 @@
 # HS-FastDelete
 
-Dateien und Ordner blitzschnell löschen – endgültig oder in den Papierkorb.
+**English** · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md)
 
-HS-FastDelete (kurz **HS-fDel**) löscht große Ordner mit vielen Dateien um ein Vielfaches schneller als der Windows-Explorer. Bedienung per Fenster, per Rechtsklick im Explorer oder per Befehlszeile.
+Delete files and folders in a flash – permanently or to the Recycle Bin.
+
+HS-FastDelete (**HS-fDel** for short) deletes large folders with many files several times faster than Windows Explorer. Use it through its window, by right-clicking in Explorer or from the command line.
 
 <p>
-  <img src="docs/screenshot-hell.png" alt="HS-FastDelete in heller Darstellung" width="49%">
-  <img src="docs/screenshot-dunkel.png" alt="HS-FastDelete in dunkler Darstellung" width="49%">
+  <img src="docs/screenshot-en-hell.png" alt="HS-FastDelete, light appearance" width="49%">
+  <img src="docs/screenshot-en-dunkel.png" alt="HS-FastDelete, dark appearance" width="49%">
 </p>
 
-## Funktionen
+## Features
 
-- **Endgültig löschen** oder **in den Papierkorb** verschieben (Standard). Auf Netzlaufwerken und Wechseldatenträgern gibt es keinen Papierkorb – dort wird nach Rückfrage endgültig gelöscht.
-- **Explorer-Kontextmenü:** „Mit HS-FastDelete löschen“ für Dateien und Ordner; das Fenster öffnet sich mit allen markierten Elementen (Windows 11: unter „Weitere Optionen anzeigen“).
-- **Befehlszeile** `HS-fDel.exe` für Skripte, mit Exitcodes und Strg+C zum Abbrechen.
-- **Vorgaben** (`*.fdel`): Pfade (auch mit Platzhaltern wie `*.tmp`) und Optionen speichern, wiederholt ausführen und per Windows-Aufgabenplanung automatisieren. Die zuletzt verwendete Vorgabe erscheint beim nächsten Start wieder.
-- **Wiederholen nach Fehlern:** Auf Wunsch bis zu 100 weitere Durchläufe, bis keine Fehler mehr auftreten – z. B. wenn eine Datei kurz gesperrt war oder ein Server zwischendurch nicht antwortet.
-- **Protokoll** nach jedem Löschvorgang: Einträge, Ergebnis, Start, Ende und Dauer, alle Fehler.
-- **Sicher:** Verknüpfungen (Junctions, symbolische Links) werden nur als Link gelöscht – ihr Ziel bleibt unberührt. Laufwerke, Windows-, Programm- und Benutzerordner sind geschützt. Vor dem endgültigen Löschen fragt das Programm nach. Wer das nicht möchte, schaltet die Rückfrage unter *Extras → Vor dem endgültigen Löschen nachfragen* ab; die Wahl wird gemerkt. Ist der Papierkorb gewählt und liegen Elemente auf einem Netzlaufwerk, wird trotzdem immer gefragt.
-- **Schreibschutz wird respektiert:** Schreibgeschützte Dateien (z. B. in `.git\objects`) werden beim endgültigen Löschen standardmäßig **nicht** gelöscht – sie bleiben samt ihren Ordnern stehen, der Eintrag gilt als „teilweise“ (kein Fehler), und das Protokoll listet jede dieser Dateien auf. Wer sie mitlöschen will, schaltet *Extras → Schreibgeschützte Dateien löschen (Schreibschutz aufheben)* ein (wird gemerkt) bzw. nutzt `/readonly`.
-- Helle und dunkle Darstellung (folgt standardmäßig Windows), Windows-Kontrastdesigns
-- Barrierearm: Mindestkontrast nach WCAG 2.1 AA, Schrift folgt der Windows-Textgröße, vollständig per Tastatur bedienbar, Statusmeldungen für Screenreader
-- 64-Bit-Programm, keine Installation von Laufzeitumgebungen nötig
+- **Delete permanently** or move **to the Recycle Bin** (default). Network drives and removable media have no Recycle Bin – items there are deleted permanently after a confirmation.
+- **Explorer context menu:** “Delete with HS-FastDelete” for files and folders; the window opens with all selected items (Windows 11: under “Show more options”).
+- **Command line** `HS-fDel.exe` for scripts, with exit codes and Ctrl+C to cancel.
+- **Presets** (`*.fdel`): save paths (including wildcards such as `*.tmp`) and options, run them again and automate them with Windows Task Scheduler. The preset used last reappears at the next start.
+- **Retry after errors:** if you wish, up to 100 further passes until no more errors occur – for example when a file was briefly locked or a server did not respond for a moment.
+- **Log** after every deletion: entries, results, start, end and duration, all errors.
+- **Safe:** links (junctions, symbolic links) are only removed as links – their target stays untouched. Drives, the Windows, program and user folders are protected. The program asks before deleting permanently. If you do not want that, switch it off under *Extras → Ask before deleting permanently*; the choice is remembered. If “To Recycle Bin” is selected and items are on a network drive, you are always asked anyway.
+- **Write protection is respected:** read-only files (for example in `.git\objects`) are **not** deleted permanently by default – they stay together with their folders, the entry counts as “partial” (not an error), and the log lists each of these files. To delete them too, switch on *Extras → Delete read-only files (remove write protection)* (remembered) or use `/readonly`.
+- **Four languages:** English, German, Spanish and French – like Windows on first start (otherwise English), changeable in the *Language* menu; also for setup, command line and Explorer context menu
+- Light and dark appearance (follows Windows by default), Windows contrast themes
+- Accessible: minimum contrast according to WCAG 2.1 AA, font follows the Windows text size, fully usable with the keyboard, status messages for screen readers
+- 64-bit program, no runtime installation required
 
-## Wie schnell?
+## How fast?
 
-Gemessen mit `tools\Benchmark.ps1` auf einer NVMe-SSD (Intel Core i7-10750H, 6 Kerne/12 Threads, Windows 11), Median aus 3 Durchläufen, Daten jeweils frisch erzeugt:
+Measured with `tools\Benchmark.ps1` on an NVMe SSD (Intel Core i7-10750H, 6 cores/12 threads, Windows 11), median of 3 runs, data freshly created each time:
 
-| Szenario | Explorer endgültig | `rd /s /q` | HS-fDel endgültig | Explorer Papierkorb | HS-fDel Papierkorb |
+| Scenario | Explorer permanent | `rd /s /q` | HS-fDel permanent | Explorer Recycle Bin | HS-fDel Recycle Bin |
 |---|---:|---:|---:|---:|---:|
-| 100.000 kleine Dateien in 1.111 Ordnern | 39,39 s | 19,48 s | **5,99 s** (6,6×) | 20,37 s | **0,22 s** (92×) |
-| 29.500 Dateien in 9.841 Ordnern (Entwicklerprojekt) | 37,11 s | 9,01 s | **2,89 s** (12,8×) | 13,33 s | **0,51 s** (26×) |
-| 1.100 Dateien à 2 MB | 1,03 s | 0,53 s | **0,17 s** (6,0×) | 0,35 s | **0,09 s** (4,0×) |
-| Netzlaufwerk (FRITZ!Box-NAS): 1.560 Dateien in 156 Ordnern, 1 Durchlauf | 19,80 s | 15,34 s | **11,02 s** (1,8×) | – | – |
+| 100,000 small files in 1,111 folders | 39.39 s | 19.48 s | **5.99 s** (6.6×) | 20.37 s | **0.22 s** (92×) |
+| 29,500 files in 9,841 folders (developer project) | 37.11 s | 9.01 s | **2.89 s** (12.8×) | 13.33 s | **0.51 s** (26×) |
+| 1,100 files of 2 MB | 1.03 s | 0.53 s | **0.17 s** (6.0×) | 0.35 s | **0.09 s** (4.0×) |
+| Network drive (FRITZ!Box NAS): 1,560 files in 156 folders, 1 run | 19.80 s | 15.34 s | **11.02 s** (1.8×) | – | – |
 
-Im Netz bremst vor allem der Server. Jede Datei kostet dort eine Anfrage, und kleine Server wie ein Router-NAS beantworten nur wenige hundert pro Sekunde. Der Vorsprung ist deshalb kleiner als lokal, bleibt aber deutlich. Die Automatik nutzt im Netz 8 Threads; mehr bringt auf kleinen Servern nichts, und manche lehnen bei vielen gleichzeitigen Anfragen ab. HS-FastDelete wartet dann kurz und versucht es erneut. Treten trotzdem Fehler auf, die Einstellung „Gleichzeitig“ verringern.
+On the network the server is the main limit. Every file costs a request there, and small servers such as a router NAS answer only a few hundred per second. The lead is therefore smaller than on a local drive, but still clear. Automatic mode uses 8 threads on the network; more does not help on small servers, and some refuse when there are many simultaneous requests. HS-FastDelete then waits briefly and tries again. If errors still occur, reduce the “Threads” setting.
 
-Der Faktor in Klammern bezieht sich auf den Explorer mit derselben Löschart. Gemessen wurde der Löschmotor des Explorers (Windows-Shell, wie bei Entf bzw. Umschalt+Entf) ohne sein Fortschrittsfenster und ohne das vorherige Durchzählen im Dialog – im echten Explorer dauert es eher länger. Beim Erzeugen der Testdaten prüft Microsoft Defender jede neue Datei; für eigene Messungen empfiehlt sich ein Dev Drive oder ein vorübergehender Defender-Ausschluss für den Messordner.
+The factor in brackets refers to Explorer with the same delete mode. Measured was Explorer’s delete engine (Windows Shell, as with Del or Shift+Del) without its progress window and without counting everything first in the dialog – in the real Explorer it tends to take longer. Microsoft Defender scans every new file while the test data is created; for your own measurements a Dev Drive or a temporary Defender exclusion for the test folder is recommended.
 
-## Warum so schnell?
+## Why so fast?
 
 | Explorer | HS-FastDelete |
 |---|---|
-| zählt vorab alle Dateien (Fortschrittsanzeige, Papierkorb-Größe) | kein Vorab-Zählen beim endgültigen Löschen |
-| ein Thread | mehrere Threads, bevorzugt in verschiedenen Ordnern |
-| öffnet jede Datei über den vollständigen Pfad | öffnet jeden Ordner **einmal** und löscht die Dateien relativ zu diesem Ordner (`NtOpenFile` mit `RootDirectory`) – Windows muss den Pfad nicht für jede Datei neu auflösen |
-| klassisches Löschen (Datei verschwindet erst nach dem Schließen aller Handles) | POSIX-Löschen (`FileDispositionInformationEx`): Der Name verschwindet sofort – auch schreibgeschützte Dateien ohne Zusatzschritt, wenn sie mitgelöscht werden sollen |
-| Papierkorb: zählt und prüft jede Datei einzeln | Papierkorb: Größe parallel ermitteln, Element auf dem Laufwerk direkt in den Papierkorb umbenennen – „Wiederherstellen“ funktioniert wie gewohnt |
+| counts all files first (progress display, Recycle Bin size) | no counting beforehand when deleting permanently |
+| one thread | several threads, preferably in different folders |
+| opens every file by its full path | opens every folder **once** and deletes the files relative to that folder (`NtOpenFile` with `RootDirectory`) – Windows does not have to resolve the path again for every file |
+| classic deletion (a file disappears only after all handles are closed) | POSIX deletion (`FileDispositionInformationEx`): the name disappears immediately – read-only files too without an extra step, if they are to be deleted |
+| Recycle Bin: counts and checks every file individually | Recycle Bin: determines the size in parallel and renames the item on the drive directly into the Recycle Bin – “Restore” works as usual |
 
-## Bedienung
+## Usage
 
-1. Dateien und Ordner ins Fenster ziehen oder über „Dateien hinzufügen …“ bzw. „Ordner hinzufügen …“ auswählen – oder im Explorer rechtsklicken: „Mit HS-FastDelete löschen“.
-2. Löschart wählen: **In den Papierkorb** oder **Endgültig löschen**. Unter **Wiederholen** lässt sich festlegen, wie viele weitere Durchläufe es nach Fehlern höchstens geben soll (0 bis 100). Wiederholt werden nur Einträge, bei denen das Löschen selbst scheiterte. Zwischen den Durchläufen wartet das Programm eine Sekunde.
-3. **Löschen** klicken. „Protokoll anzeigen“ öffnet danach das Protokoll.
+1. Drag files and folders into the window or choose them with “Add files …” or “Add folders …” – or right-click in Explorer: “Delete with HS-FastDelete”.
+2. Choose the delete mode: **To Recycle Bin** or **Delete permanently**. Under **Retries** you set the maximum number of further passes after errors (0 to 100). Only entries whose deletion itself failed are retried. The program waits one second between passes.
+3. Click **Delete**. “Show log” then opens the log.
 
-### Vorgaben und Automatisierung
+### Presets and automation
 
-Über *Datei › Vorgabe speichern* werden die Einträge der Liste samt Löschart, Threadzahl, Wiederholungen und „Fenster schließen“ als `*.fdel`-Datei gespeichert. Beim nächsten normalen Start öffnet HS-FastDelete die zuletzt verwendete Vorgabe wieder; beim Aufruf über das Explorer-Kontextmenü dagegen nur die dort markierten Elemente. Einträge, die bei einem späteren Lauf nicht (mehr) vorhanden sind, werden übersprungen – das ist kein Fehler.
+*File › Save preset* stores the list entries together with delete mode, thread count, retries and “close window” as an `*.fdel` file. At the next normal start HS-FastDelete opens the preset used last; when called from the Explorer context menu it only shows the items selected there. Entries that do not exist (any more) at a later run are skipped – that is not an error.
 
-Automatisch ausführen, z. B. in der Windows-Aufgabenplanung (*Extras › Aufruf für die Aufgabenplanung kopieren* legt den passenden Befehl in die Zwischenablage):
+Run automatically, for example in Windows Task Scheduler (*Extras › Copy command for Task Scheduler* puts the matching command on the clipboard):
 
 ```powershell
-HS-fDel.exe "D:\Vorgaben\Aufräumen.fdel" /yes /silent   # ohne Fenster
-HS-FastDelete.exe "D:\Vorgaben\Aufräumen.fdel" /auto    # mit Fenster, schließt danach
+HS-fDel.exe "D:\Presets\Cleanup.fdel" /yes /silent   # without a window
+HS-FastDelete.exe "D:\Presets\Cleanup.fdel" /auto    # with a window, closes afterwards
 ```
 
-Bei automatischen Läufen wird nicht nachgefragt. Elemente auf Netzlaufwerken werden dann nur gelöscht, wenn in der Vorgabe „endgültig“ eingestellt ist.
+Automatic runs do not ask for confirmation. Items on network drives are then only deleted if the preset says “permanently”.
 
-Eine Vorgabe ist eine einfache Textdatei:
+A preset is a simple text file (the key names are the same in all languages):
 
 ```text
-# HS-FastDelete-Vorgabe
+# HS-FastDelete preset
 #Loeschart = Endgueltig
 #Parallel = 0
 #Schliessen = 0
 #Wiederholungen = 3
-D:\Projekte\App\obj
-D:\Projekte\App\bin
+D:\Projects\App\obj
+D:\Projects\App\bin
 D:\Temp\*.tmp
 ```
 
-### Protokoll
+`#Loeschart` is the delete mode (`Papierkorb` = Recycle Bin, `Endgueltig` = permanent), `#Schliessen` closes the window afterwards, `#Wiederholungen` is the number of retries.
 
-Nach jedem Löschvorgang (Fenster und Befehlszeile) entsteht ein Protokoll unter `%LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle` – mit Vorgabe, Löschart, Start, Ende, Dauer, jedem Eintrag samt Ergebnis, der Zusammenfassung, allen Fehlern und allen schreibgeschützten Dateien (stehen gelassen bzw. Schreibschutz aufgehoben). Aufbewahrt werden die letzten 200 Protokolle.
+### Log
 
-### Befehlszeile
+After every deletion (window and command line) a log is written to `%LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle` – with preset, delete mode, start, end, duration, every entry with its result, the summary, all errors and all read-only files (kept, or write protection removed). The last 200 logs are kept.
+
+### Command line
 
 ```text
-HS-fDel.exe <Pfad> [<Pfad> ...] [/recycle | /permanent] [/yes] [/parallel:<n>] [/silent]
-HS-fDel.exe <Vorgabe.fdel> [/yes] [/silent] [weitere Schalter überschreiben die Vorgabe]
+HS-fDel.exe <path> [<path> ...] [/recycle | /permanent] [/yes] [/parallel:<n>] [/silent]
+HS-fDel.exe <preset.fdel> [/yes] [/silent] [further switches override the preset]
 HS-fDel.exe /contextmenu:on | /contextmenu:off
 ```
 
-| Schalter | Bedeutung |
+| Switch | Meaning |
 |---|---|
-| `/recycle` | in den Papierkorb verschieben (Standard) |
-| `/permanent` | endgültig löschen (fragt j/n, außer mit `/yes`) |
-| `/yes` | ohne Rückfrage, für Skripte |
-| `/parallel:<n>` | Anzahl Threads 1–64 (Standard: automatisch) |
-| `/readonly` | auch schreibgeschützte Dateien löschen (Schreibschutz aufheben); ohne den Schalter bleiben sie stehen und stehen im Protokoll |
-| `/retry:<n>` | nach Fehlern bis zu n weitere Durchläufe, bis keine Fehler mehr auftreten (0–100, Standard 0) |
-| `/silent` | nur das Ergebnis ausgeben |
-| `/save:<Datei.fdel>` | Pfade und Optionen als Vorgabe speichern, ohne zu löschen |
-| `/nolog` | kein Protokoll schreiben |
-| `/contextmenu:on\|off` | Explorer-Kontextmenü für den angemeldeten Benutzer ein- bzw. austragen |
+| `/recycle` | move to the Recycle Bin (default) |
+| `/permanent` | delete permanently (asks y/n unless `/yes` is given) |
+| `/yes` | no confirmation, for scripts |
+| `/parallel:<n>` | number of threads 1–64 (default: automatic) |
+| `/readonly` | delete read-only files too (remove write protection); without the switch they stay and are listed in the log |
+| `/retry:<n>` | after errors up to n further passes until no more errors occur (0–100, default 0) |
+| `/silent` | print only the result |
+| `/save:<file.fdel>` | save paths and options as a preset without deleting |
+| `/nolog` | write no log |
+| `/contextmenu:on\|off` | add or remove the Explorer context menu for the signed-in user |
+| `/lang:de\|en\|es\|fr` | language for this call (also for `HS-FastDelete.exe`) |
 
-Die deutschen Schalter früherer Versionen (`/endgueltig`, `/ja`, `/ruhig`, `/papierkorb`, `/schreibschutz`, `/wiederholen`, `/speichern`, `/keinprotokoll`, `/kontextmenue:ein|aus`) werden weiterhin verstanden – bestehende Skripte und geplante Aufgaben laufen unverändert.
+Without `/lang` the language chosen in the program applies, otherwise that of Windows. The German switches of earlier versions (`/endgueltig`, `/ja`, `/ruhig`, `/papierkorb`, `/schreibschutz`, `/wiederholen`, `/speichern`, `/keinprotokoll`, `/kontextmenue:ein|aus`) are still understood – existing scripts and scheduled tasks keep running unchanged.
 
-Platzhalter im letzten Pfadteil sind erlaubt (`D:\Temp\*.tmp`). Direkt angegebene Pfade müssen existieren; nicht vorhandene Pfade einer Vorgabe werden übersprungen. Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen, 3 = Aufruf, Pfad oder Löschart ungültig.
+Wildcards in the last part of a path are allowed (`D:\Temp\*.tmp`). Paths given directly must exist; missing paths of a preset are skipped. Exit codes: 0 = no errors, 1 = with errors, 2 = cancelled, 3 = invalid call, path or delete mode.
 
 ```powershell
-HS-fDel.exe "D:\Projekte\alt"                       # in den Papierkorb
+HS-fDel.exe "D:\Projects\old"                       # to the Recycle Bin
 HS-fDel.exe D:\Build\obj D:\Build\bin /permanent /yes
-HS-fDel.exe \\nas\daten\temp /permanent
-HS-fDel.exe D:\Build\obj D:\Temp\*.tmp /permanent /save:D:\Vorgaben\Aufräumen.fdel
+HS-fDel.exe \\nas\data\temp /permanent
+HS-fDel.exe D:\Build\obj D:\Temp\*.tmp /permanent /save:D:\Presets\Cleanup.fdel
 ```
 
-## Download und Installation
+## Download and installation
 
-Voraussetzung: Windows 10 oder 11 (64 Bit). Das benötigte .NET Framework 4.8 ist in Windows enthalten.
+Requirement: Windows 10 or 11 (64-bit). The required .NET Framework 4.8 is part of Windows.
 
-| Datei | Beschreibung |
+| File | Description |
 |---|---|
-| `HS-FastDelete_Setup.exe` | Installationsprogramm (empfohlen). Installiert ohne Administratorrechte für den aktuellen Benutzer, trägt auf Wunsch das Explorer-Kontextmenü ein, öffnet `*.fdel`-Vorgaben per Doppelklick; Deinstallation über *Einstellungen › Apps*. |
-| `HS-FastDelete.zip` | Portable Version: entpacken und `HS-FastDelete.exe` starten. Kontextmenü über *Extras › Im Explorer-Kontextmenü eintragen*. |
+| `HS-FastDelete_Setup.exe` | Installer (recommended), in four languages. Installs for the current user without administrator rights, adds the Explorer context menu if you wish, opens `*.fdel` presets by double-click; uninstall via *Settings › Apps*. |
+| `HS-FastDelete.zip` | Portable version: unzip and start `HS-FastDelete.exe`. Context menu via *Extras › Add to the Explorer context menu*. |
 
-Die Dateien stehen unter [Releases](../../releases).
+The files are available under [Releases](../../releases).
 
-> **Hinweis zu SmartScreen:** Programm und Setup sind nicht digital signiert. Windows meldet beim ersten Start daher eventuell „Der Computer wurde durch Windows geschützt“. Starten über *Weitere Informationen › Trotzdem ausführen*.
+> **Note on SmartScreen:** program and setup are not digitally signed. Windows may therefore report “Windows protected your PC” on first start. Start it via *More info › Run anyway*.
 
-## Selbst bauen
+## Build it yourself
 
-Benötigt: ein aktuelles [.NET SDK](https://dotnet.microsoft.com/download) und für das Setup [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup --scope user`).
+Required: a current [.NET SDK](https://dotnet.microsoft.com/download) and, for the setup, [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup --scope user`).
 
 ```powershell
-.\build.ps1                                   # Tests, Programm, ZIP und Setup → dist\
-powershell -File tools\Benchmark.ps1          # eigene Zeitmessung gegen den Explorer
+.\build.ps1                                   # tests, program, ZIP and setup → dist\
+powershell -File tools\Benchmark.ps1          # your own timing against Explorer
 ```
 
-## Lizenz
+## Licence
 
-HS-FastDelete steht unter der [MIT-Lizenz](LICENSE.txt) – © 2026 [HubeSoft](https://hubesoft.de).
-Programmseite: [hubesoft.de/projekte/hs-fastdelete](https://hubesoft.de/projekte/hs-fastdelete/)
+HS-FastDelete is released under the [MIT License](LICENSE.txt) – © 2026 [HubeSoft](https://hubesoft.de).
+Program page: [hubesoft.de/projekte/hs-fastdelete](https://hubesoft.de/projekte/hs-fastdelete/)

@@ -10,6 +10,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using HubeSoft.Design;
+using static HubeSoft.FastDelete.Texte;
 
 namespace HubeSoft.FastDelete
 {
@@ -20,10 +21,8 @@ namespace HubeSoft.FastDelete
     /// </summary>
     internal sealed class MainForm : ThemedForm
     {
-        // „&“ markiert das Tastenkürzel (Alt + Buchstabe); jedes Kürzel nur einmal vergeben.
-        // Vergeben: D A X H (Menü) · T O E (Elemente) · P N G W S (Einstellungen) · Z L C (Aktionsleiste)
-        private const string StartText = "&Löschen";
-        private const string CancelText = "Abbre&chen";
+        // Alle sichtbaren Texte setzt ApplyTexts() – nur so wirkt ein Sprachwechsel sofort.
+        // „&“ in den Texten markiert das Tastenkürzel (Alt + Buchstabe); je Sprache jedes nur einmal.
 
         /// <summary>Ein Listeneintrag (Pfad oder Muster wie D:\Temp\*.tmp) mit dem Ergebnis des letzten Laufs.</summary>
         private sealed class Entry
@@ -33,61 +32,67 @@ namespace HubeSoft.FastDelete
             public bool CanRecycle { get; }
             public bool Done { get; set; }
             public StatusKind Kind { get; set; } = StatusKind.Ready;
+            /// <summary>Text der Spalten „Art“ und „Ergebnis“ – als Funktion, damit er der Sprache folgt.</summary>
+            public Func<string> Art { get; set; } = () => "";
+            public Func<string> Result { get; set; } = () => "";
         }
 
         // Menü
         private readonly MenuStrip menu = new MenuStrip();
-        private readonly ToolStripMenuItem mnuFile = new ToolStripMenuItem("&Datei");
-        private readonly ToolStripMenuItem mnuNew = new ToolStripMenuItem("&Neu") { ShortcutKeys = Keys.Control | Keys.N };
-        private readonly ToolStripMenuItem mnuOpen = new ToolStripMenuItem("Vorgabe &öffnen …") { ShortcutKeys = Keys.Control | Keys.O };
-        private readonly ToolStripMenuItem mnuSave = new ToolStripMenuItem("Vorgabe &speichern") { ShortcutKeys = Keys.Control | Keys.S };
-        private readonly ToolStripMenuItem mnuSaveAs = new ToolStripMenuItem("Vorgabe speichern &unter …") { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S };
-        private readonly ToolStripMenuItem mnuAddFiles = new ToolStripMenuItem("Dateien &hinzufügen …");
-        private readonly ToolStripMenuItem mnuAddFolders = new ToolStripMenuItem("&Ordner hinzufügen …");
-        private readonly ToolStripMenuItem mnuClear = new ToolStripMenuItem("Liste &leeren");
-        private readonly ToolStripMenuItem mnuLogFolder = new ToolStripMenuItem("&Protokollordner öffnen");
-        private readonly ToolStripMenuItem mnuExit = new ToolStripMenuItem("&Beenden");
-        private readonly ToolStripMenuItem mnuExtras = new ToolStripMenuItem("E&xtras");
-        private readonly ToolStripMenuItem mnuConfirm = new ToolStripMenuItem("Vor dem endgültigen Löschen &nachfragen") { CheckOnClick = true };
-        private readonly ToolStripMenuItem mnuReadOnly = new ToolStripMenuItem("&Schreibgeschützte Dateien löschen (Schreibschutz aufheben)") { CheckOnClick = true };
-        private readonly ToolStripMenuItem mnuExplorer = new ToolStripMenuItem("Im &Explorer-Kontextmenü eintragen");
-        private readonly ToolStripMenuItem mnuTask = new ToolStripMenuItem("Aufruf für die &Aufgabenplanung kopieren");
-        private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem("&Hilfe");
-        private readonly ToolStripMenuItem mnuCli = new ToolStripMenuItem("Befehls&zeile und Automatisierung …");
-        private readonly ToolStripMenuItem mnuWebsite = new ToolStripMenuItem("&Programmseite auf hubesoft.de");
-        private readonly ToolStripMenuItem mnuReadme = new ToolStripMenuItem("Programmbeschreibung auf &GitHub (README)");
-        private readonly ToolStripMenuItem mnuAbout = new ToolStripMenuItem("Ü&ber " + AppInfo.Name + " …");
+        private readonly ToolStripMenuItem mnuFile = new ToolStripMenuItem();
+        private ToolStripMenuItem mnuTheme;
+        private SprachMenu mnuLanguage;
+        private readonly ToolStripMenuItem mnuNew = new ToolStripMenuItem { ShortcutKeys = Keys.Control | Keys.N };
+        private readonly ToolStripMenuItem mnuOpen = new ToolStripMenuItem { ShortcutKeys = Keys.Control | Keys.O };
+        private readonly ToolStripMenuItem mnuSave = new ToolStripMenuItem { ShortcutKeys = Keys.Control | Keys.S };
+        private readonly ToolStripMenuItem mnuSaveAs = new ToolStripMenuItem { ShortcutKeys = Keys.Control | Keys.Shift | Keys.S };
+        private readonly ToolStripMenuItem mnuAddFiles = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuAddFolders = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuClear = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuLogFolder = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuExit = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuExtras = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuConfirm = new ToolStripMenuItem { CheckOnClick = true };
+        private readonly ToolStripMenuItem mnuReadOnly = new ToolStripMenuItem { CheckOnClick = true };
+        private readonly ToolStripMenuItem mnuExplorer = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuTask = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuHelp = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuCli = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuWebsite = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuReadme = new ToolStripMenuItem();
+        private readonly ToolStripMenuItem mnuAbout = new ToolStripMenuItem();
 
         // Kopf und Karten
         private readonly HeaderBanner header = new HeaderBanner();
         private readonly CardPanel listCard = new CardPanel();
+        private Label lblListTitle;
         private readonly Label lblCount = new HintLabel();
-        private readonly Button btnAddFiles = new Button { Text = "Da&teien hinzufügen …" };
-        private readonly Button btnAddFolders = new Button { Text = "&Ordner hinzufügen …" };
-        private readonly Button btnRemove = new Button { Text = "Markierte &entfernen" };
+        private readonly Button btnAddFiles = new Button();
+        private readonly Button btnAddFolders = new Button();
+        private readonly Button btnRemove = new Button();
         private readonly ThemedListView list = new ThemedListView();
         private readonly DropZone dropZone = new DropZone();
 
         // Karte „Einstellungen“ – Bezeichnung (mit Tastenkürzel) immer direkt vor ihrem Feld
-        private readonly Label lblMode = new Label { Text = "Löschart:" };
-        private readonly RadioButton rbRecycle = new RadioButton { Text = "In den &Papierkorb", AutoSize = true };
-        private readonly RadioButton rbPermanent = new RadioButton { Text = "E&ndgültig löschen", AutoSize = true };
+        private readonly Label lblMode = new Label();
+        private readonly RadioButton rbRecycle = new RadioButton { AutoSize = true };
+        private readonly RadioButton rbPermanent = new RadioButton { AutoSize = true };
         private readonly HintLabel lblModeHint = new HintLabel { AutoSize = true };
-        private readonly Label lblParallel = new Label { Text = "&Gleichzeitig:" };
+        private readonly Label lblParallel = new Label();
         private readonly ComboBox cmbParallel = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-        private readonly HintLabel lblParallelHint = new HintLabel { Text = "Threads beim endgültigen Löschen; automatisch passt sich dem Laufwerk an" };
-        private readonly Label lblRetries = new Label { Text = "&Wiederholen:" };
+        private readonly HintLabel lblParallelHint = new HintLabel();
+        private readonly Label lblRetries = new Label();
         private readonly NumericUpDown numRetries = new NumericUpDown { Minimum = 0, Maximum = JobRunner.MaxRetries };
-        private readonly HintLabel lblRetriesHint = new HintLabel { Text = "weitere Durchläufe nach Fehlern, bis keine mehr auftreten (0 = keine, höchstens 100)" };
-        private readonly Label lblAfter = new Label { Text = "Danach:" };
-        private readonly CheckBox chkClose = new CheckBox { Text = "Fenster nach fehlerfreiem Löschen &schließen", AutoSize = true };
+        private readonly HintLabel lblRetriesHint = new HintLabel();
+        private readonly Label lblAfter = new Label();
+        private readonly CheckBox chkClose = new CheckBox { AutoSize = true };
 
         // Aktionsleiste
         private readonly Label lblStatus = new Label { AutoSize = false, AutoEllipsis = true, UseMnemonic = false };
         private readonly HintLabel lblDetail = new HintLabel { AutoSize = false, AutoEllipsis = true };
         private readonly SlimProgressBar progress = new SlimProgressBar();
-        private readonly Button btnLog = new Button { Text = "Protokoll an&zeigen" };
-        private readonly Button btnStart = new Button { Text = StartText };
+        private readonly Button btnLog = new Button();
+        private readonly Button btnStart = new Button();
 
         private static readonly int[] ParallelValues = { 0, 1, 2, 4, 8, 16, 32, 64 };
 
@@ -116,7 +121,9 @@ namespace HubeSoft.FastDelete
             InitThemeMode(Settings.LoadTheme());
             ThemeModeChanged += (s, e) => Settings.SaveTheme(ThemeMode);
             BuildUi();
+            ApplyTexts();
             WireEvents();
+            LanguageChanged += (s, e) => ChangeLanguage();
             (Settings.LoadMode() == DeleteMode.Endgueltig ? rbPermanent : rbRecycle).Checked = true;
             cmbParallel.SelectedIndex = Math.Max(0, Array.IndexOf(ParallelValues, Settings.LoadParallel()));
             numRetries.Value = Settings.LoadRetries();
@@ -124,7 +131,7 @@ namespace HubeSoft.FastDelete
             loading = false;
             UpdateUi();
             UpdateTitle();
-            SetStatus(lblStatus, "Bereit.", announce: false);
+            SetStatus(lblStatus, () => T("Status_Bereit"), announce: false);
 
             Shown += (s, e) =>
             {
@@ -155,10 +162,11 @@ namespace HubeSoft.FastDelete
             });
             mnuExtras.DropDownItems.AddRange(new ToolStripItem[] { mnuConfirm, mnuReadOnly, new ToolStripSeparator(), mnuExplorer, mnuTask });
             mnuHelp.DropDownItems.AddRange(new ToolStripItem[] { mnuCli, new ToolStripSeparator(), mnuWebsite, mnuReadme, new ToolStripSeparator(), mnuAbout });
-            menu.Items.AddRange(new ToolStripItem[] { mnuFile, CreateThemeMenu(), mnuExtras, mnuHelp });
+            mnuTheme = CreateThemeMenu();
+            mnuLanguage = CreateLanguageMenu();
+            menu.Items.AddRange(new ToolStripItem[] { mnuFile, mnuTheme, mnuLanguage, mnuExtras, mnuHelp });
             menu.Font = Font;
             menu.Padding = new Padding(S(8), S(2), 0, S(2));
-            menu.AccessibleName = "Menüzeile";
             MainMenuStrip = menu;
 
             header.Dock = DockStyle.Top;
@@ -166,7 +174,6 @@ namespace HubeSoft.FastDelete
             header.Padding = new Padding(S(20), 0, S(20), 0);
             header.Gap = S(14);
             header.Title = AppInfo.Name;
-            header.Subtitle = AppInfo.Description;
             header.TitleFont = FontOf(6f, FontStyle.Bold);
             header.SubtitleFont = Font;
             Icon big = LoadAppIcon(S(44));
@@ -215,7 +222,8 @@ namespace HubeSoft.FastDelete
                 PrepareButton(b);
                 b.Margin = new Padding(S(8), 0, 0, 0);
             }
-            toolbar.Controls.Add(NewCardTitle("Zu löschende Elemente"), 0, 0);
+            lblListTitle = NewCardTitle("");
+            toolbar.Controls.Add(lblListTitle, 0, 0);
             toolbar.Controls.Add(lblCount, 1, 0);
             toolbar.Controls.Add(new Label { AutoSize = true, Margin = Padding.Empty }, 2, 0);
             toolbar.Controls.Add(btnAddFiles, 3, 0);
@@ -231,23 +239,18 @@ namespace HubeSoft.FastDelete
             list.Dock = DockStyle.Fill;
             list.AllowDrop = true;
             list.SetRowHeight(34);
-            list.Columns.Add("Pfad", S(480));
-            list.Columns.Add("Art", S(170));
-            list.Columns.Add("Ergebnis", S(200));
+            list.Columns.Add("", S(480));
+            list.Columns.Add("", S(170));
+            list.Columns.Add("", S(200));
             list.PathColumn = 0;
             list.SubtleColumns = new[] { 1 };
             list.StatusColumn = 2;
             list.StatusOf = item => ((Entry)item.Tag).Kind;
-            list.AccessibleName = "Zu löschende Elemente";
-            list.AccessibleDescription = "Dateien und Ordner, die gelöscht werden sollen, mit dem Ergebnis. Entf entfernt markierte Einträge aus der Liste.";
 
             dropZone.Dock = DockStyle.Fill;
             dropZone.AllowDrop = true;
             dropZone.Radius = S(8);
-            dropZone.MainText = "Dateien und Ordner hierher ziehen";
-            dropZone.SubText = "oder hier klicken, um Ordner auszuwählen";
             dropZone.MainFont = FontOf(3f);
-            dropZone.AccessibleName = "Ordner hinzufügen – oder Dateien und Ordner hierher ziehen";
 
             host.Controls.Add(list);
             host.Controls.Add(dropZone);
@@ -261,15 +264,9 @@ namespace HubeSoft.FastDelete
         {
             AlignLabels(lblMode, lblParallel, lblRetries, lblAfter);
 
-            cmbParallel.Items.AddRange(ParallelValues.Select(v => v == 0 ? "automatisch" : v.ToString()).Cast<object>().ToArray());
+            cmbParallel.Items.AddRange(ParallelValues.Select(v => v == 0 ? T("Wahl_Automatisch") : v.ToString()).Cast<object>().ToArray());
             cmbParallel.Width = S(150);
-            cmbParallel.AccessibleName = "Gleichzeitig";
-            cmbParallel.AccessibleDescription = lblParallelHint.Text;
             numRetries.Width = S(80);
-            numRetries.AccessibleName = "Wiederholen";
-            numRetries.AccessibleDescription = lblRetriesHint.Text;
-            rbPermanent.AccessibleDescription = "Ohne Papierkorb – lässt sich nicht rückgängig machen. Auf Netzlaufwerken die einzige Möglichkeit.";
-            chkClose.AccessibleDescription = "Schließt das Fenster, wenn alles ohne Fehler gelöscht wurde";
 
             return NewSettingsCard(
                 SettingsRow(3, lblMode, rbRecycle, rbPermanent, lblModeHint),
@@ -293,17 +290,14 @@ namespace HubeSoft.FastDelete
             lblDetail.Height = lineH + S(2);
             lblDetail.Anchor = AnchorStyles.Left | AnchorStyles.Right;
             lblDetail.Margin = new Padding(S(2), 0, S(24), S(6));
-            lblDetail.AccessibleName = "Aktueller Ordner";
             progress.Height = S(8);
             progress.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
             progress.Margin = new Padding(S(2), 0, S(24), 0);
             progress.Maximum = 1000;
-            progress.AccessibleName = "Fortschritt";
 
             PrepareButton(btnLog);
             btnLog.Anchor = AnchorStyles.Right;
             btnLog.Margin = new Padding(0, 0, S(10), 0);
-            btnLog.AccessibleDescription = "Öffnet das Protokoll des letzten Löschvorgangs";
             PrepareButton(btnStart, primary: true);
             btnStart.Anchor = AnchorStyles.Right;
             btnStart.Margin = Padding.Empty;
@@ -316,6 +310,102 @@ namespace HubeSoft.FastDelete
             bar.SetRowSpan(btnLog, 3);
             bar.SetRowSpan(btnStart, 3);
             return bar;
+        }
+
+        // ------------------------------------------------------------------ Sprache
+
+        protected override void ApplyTexts()
+        {
+            base.ApplyTexts();
+            // eigene Kürzel: „Darstellung“ und „Sprache“ passend zu den Menüs dieses Fensters
+            mnuTheme.Text = T("Menu_Darstellung");
+            mnuLanguage.TexteSetzen();
+            mnuLanguage.Text = T("Menu_Sprache");
+
+            menu.AccessibleName = T("Menuezeile");
+            mnuFile.Text = T("Menu_Datei");
+            mnuExtras.Text = T("Menu_Extras");
+            mnuHelp.Text = T("Menu_Hilfe");
+            mnuNew.Text = T("Menu_Neu");
+            mnuOpen.Text = T("Menu_Oeffnen");
+            mnuSave.Text = T("Menu_Speichern");
+            mnuSaveAs.Text = T("Menu_SpeichernUnter");
+            mnuAddFiles.Text = T("Menu_Dateien");
+            mnuAddFolders.Text = T("Menu_Ordner");
+            mnuClear.Text = T("Menu_Leeren");
+            mnuLogFolder.Text = T("Menu_Protokollordner");
+            mnuExit.Text = T("Menu_Beenden");
+            mnuConfirm.Text = T("Menu_Nachfragen");
+            mnuReadOnly.Text = T("Menu_Schreibschutz");
+            mnuExplorer.Text = T("Menu_Explorer");
+            mnuTask.Text = T("Menu_Aufgabe");
+            mnuCli.Text = T("Menu_Befehlszeile");
+            mnuWebsite.Text = T("Menu_Webseite");
+            mnuReadme.Text = T("Menu_Readme");
+            mnuAbout.Text = F("Menu_Ueber", AppInfo.Name);
+
+            lblListTitle.Text = T("Karte_Elemente");
+            btnAddFiles.Text = T("Knopf_Dateien");
+            btnAddFolders.Text = T("Knopf_Ordner");
+            btnRemove.Text = T("Knopf_Entfernen");
+            list.Columns[0].Text = T("Spalte_Pfad");
+            list.Columns[1].Text = T("Spalte_Art");
+            list.Columns[2].Text = T("Spalte_Ergebnis");
+            list.AccessibleName = T("Karte_Elemente");
+            list.AccessibleDescription = T("Liste_Info");
+            foreach (ListViewItem item in list.Items)
+            {
+                var entry = (Entry)item.Tag;
+                item.SubItems[1].Text = entry.Art();
+                item.SubItems[2].Text = entry.Result();
+            }
+            dropZone.MainText = T("Ablage_Haupt");
+            dropZone.SubText = T("Ablage_Unter");
+            dropZone.AccessibleName = T("Ablage_Name");
+
+            lblMode.Text = T("Feld_Loeschart");
+            rbRecycle.Text = T("Wahl_Papierkorb");
+            rbPermanent.Text = T("Wahl_Endgueltig");
+            rbPermanent.AccessibleDescription = T("Info_Endgueltig");
+            lblParallel.Text = T("Feld_Gleichzeitig");
+            cmbParallel.AccessibleName = T("Name_Gleichzeitig");
+            lblParallelHint.Text = T("Hinweis_Threads");
+            cmbParallel.AccessibleDescription = lblParallelHint.Text;
+            bool before = loading;
+            loading = true;   // der neue Eintragstext ist keine Änderung der Vorgabe
+            int selected = cmbParallel.SelectedIndex;
+            cmbParallel.Items[0] = T("Wahl_Automatisch");
+            cmbParallel.SelectedIndex = selected;
+            loading = before;
+            lblRetries.Text = T("Feld_Wiederholen");
+            numRetries.AccessibleName = T("Name_Wiederholen");
+            lblRetriesHint.Text = T("Hinweis_Wiederholen");
+            numRetries.AccessibleDescription = lblRetriesHint.Text;
+            lblAfter.Text = T("Feld_Danach");
+            chkClose.Text = T("Option_Schliessen");
+            chkClose.AccessibleDescription = T("Info_Schliessen");
+            AlignLabels(lblMode, lblParallel, lblRetries, lblAfter);
+
+            lblDetail.AccessibleName = T("Name_AktuellerOrdner");
+            progress.AccessibleName = T("Name_Fortschritt");
+            btnLog.Text = T("Knopf_Protokoll");
+            btnLog.AccessibleDescription = T("Info_Protokoll");
+            btnStart.Text = T(Running ? "Knopf_Abbrechen" : "Knopf_Loeschen");
+        }
+
+        /// <summary>Nach der Wahl im Menü „Sprache“: merken, Kopfbereich und Explorer-Kontextmenü anpassen.</summary>
+        private void ChangeLanguage()
+        {
+            Settings.SaveLanguage(Sprache.Wahl);
+            UpdateTitle();
+            UpdateUi();
+            header.Invalidate();
+            dropZone.Invalidate();
+            try { ExplorerIntegration.UpdateMenuText(); }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is System.Security.SecurityException)
+            {
+                // Der alte Menütext bleibt dann stehen
+            }
         }
 
         private static Icon LoadAppIcon(int size)
@@ -389,23 +479,20 @@ namespace HubeSoft.FastDelete
             {
                 Settings.SaveConfirmPermanent(mnuConfirm.Checked);
                 UpdateUi();
-                SetStatus(lblStatus, mnuConfirm.Checked
-                    ? "Vor dem endgültigen Löschen wird wieder nachgefragt."
-                    : "Endgültiges Löschen startet ab jetzt ohne Rückfrage.", announce: true);
+                string key = mnuConfirm.Checked ? "Status_Nachfragen" : "Status_OhneRueckfrage";
+                SetStatus(lblStatus, () => T(key), announce: true);
             };
             mnuReadOnly.Checked = Settings.LoadDeleteReadOnly();
             mnuReadOnly.CheckedChanged += (s, e) =>
             {
                 Settings.SaveDeleteReadOnly(mnuReadOnly.Checked);
-                SetStatus(lblStatus, mnuReadOnly.Checked
-                    ? "Schreibgeschützte Dateien werden beim endgültigen Löschen mitgelöscht (Schreibschutz wird aufgehoben)."
-                    : "Schreibgeschützte Dateien bleiben beim endgültigen Löschen stehen und stehen im Protokoll.", announce: true);
+                string key = mnuReadOnly.Checked ? "Status_SchreibschutzAn" : "Status_SchreibschutzAus";
+                SetStatus(lblStatus, () => T(key), announce: true);
             };
             mnuExplorer.Click += (s, e) => ToggleExplorer();
             mnuTask.Click += (s, e) => CopyTaskCommand();
-            mnuCli.Click += (s, e) => MessageBox.Show(this, CliOptions.Usage + "\r\nIm Fenster ausführen und danach schließen:\r\n" +
-                "  HS-FastDelete.exe <Vorgabe.fdel> /auto\r\n", $"{AppInfo.CliName}.exe – Befehlszeile und Automatisierung",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            mnuCli.Click += (s, e) => MessageBox.Show(this, CliOptions.Usage + "\r\n" + T("Cli_ImFenster") + "\r\n",
+                F("Cli_Titel", AppInfo.CliName), MessageBoxButtons.OK, MessageBoxIcon.Information);
             mnuWebsite.Click += (s, e) => OpenUrl(AppInfo.ProjectPage);
             mnuReadme.Click += (s, e) => OpenUrl(AppInfo.ReadmeUrl);
             mnuAbout.Click += (s, e) => ShowAbout();
@@ -454,7 +541,7 @@ namespace HubeSoft.FastDelete
         {
             string name = jobPath != null ? Path.GetFileName(jobPath) : null;
             Text = name == null ? AppInfo.Name : $"{name}{(dirty ? " *" : "")} – {AppInfo.Name}";
-            header.Subtitle = name == null ? AppInfo.Description : $"Vorgabe: {name}{(dirty ? " (geändert)" : "")}";
+            header.Subtitle = name == null ? AppInfo.Description : F(dirty ? "Titel_VorgabeGeaendert" : "Titel_Vorgabe", name);
             mnuTask.Enabled = jobPath != null;
         }
 
@@ -479,7 +566,7 @@ namespace HubeSoft.FastDelete
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
                 if (!auto)
-                    MessageBox.Show(this, $"Die Vorgabe kann nicht geöffnet werden:\n{file}\n\n{ex.Message}", AppInfo.Name,
+                    MessageBox.Show(this, F("Vorgabe_NichtOeffnen", file, ex.Message), AppInfo.Name,
                         MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
@@ -496,7 +583,8 @@ namespace HubeSoft.FastDelete
             if (remember) Settings.SaveLastJob(jobPath);
             UpdateTitle();
             UpdateUi();
-            SetStatus(lblStatus, $"Vorgabe „{Path.GetFileName(jobPath)}“ geöffnet.", announce: true);
+            string opened = Path.GetFileName(jobPath);
+            SetStatus(lblStatus, () => F("Status_VorgabeGeoeffnet", opened), announce: true);
             return true;
         }
 
@@ -515,13 +603,13 @@ namespace HubeSoft.FastDelete
             Settings.SaveLastJob(null);
             UpdateTitle();
             UpdateUi();
-            SetStatus(lblStatus, "Bereit.", announce: false);
+            SetStatus(lblStatus, () => T("Status_Bereit"), announce: false);
         }
 
         private void OpenJob()
         {
             if (Running || !ConfirmDiscard()) return;
-            using (var dlg = new OpenFileDialog { Title = "Vorgabe öffnen", Filter = DeleteJob.FileFilter })
+            using (var dlg = new OpenFileDialog { Title = T("Dialog_VorgabeOeffnen"), Filter = DeleteJob.FileFilter })
             {
                 dlg.InitialDirectory = jobPath != null ? Path.GetDirectoryName(jobPath) : AppInfo.DataFolder;
                 if (dlg.ShowDialog(this) == DialogResult.OK) LoadJob(dlg.FileName, remember: !fromExplorer);
@@ -534,16 +622,16 @@ namespace HubeSoft.FastDelete
             if (Running) return false;
             if (list.Items.Count == 0)
             {
-                MessageBox.Show(this, "Die Liste ist leer – es gibt nichts zu speichern.", AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, T("Liste_LeerSpeichern"), AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return false;
             }
             if (file == null)
             {
                 Directory.CreateDirectory(AppInfo.DataFolder);
-                using (var dlg = new SaveFileDialog { Title = "Vorgabe speichern", Filter = DeleteJob.FileFilter, DefaultExt = "fdel", AddExtension = true })
+                using (var dlg = new SaveFileDialog { Title = T("Dialog_VorgabeSpeichern"), Filter = DeleteJob.FileFilter, DefaultExt = "fdel", AddExtension = true })
                 {
                     dlg.InitialDirectory = jobPath != null ? Path.GetDirectoryName(jobPath) : AppInfo.DataFolder;
-                    dlg.FileName = jobPath != null ? Path.GetFileName(jobPath) : "Aufräumen.fdel";
+                    dlg.FileName = jobPath != null ? Path.GetFileName(jobPath) : T("Datei_Vorschlag");
                     if (dlg.ShowDialog(this) != DialogResult.OK) return false;
                     file = dlg.FileName;
                 }
@@ -554,14 +642,15 @@ namespace HubeSoft.FastDelete
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {
-                MessageBox.Show(this, $"Die Vorgabe kann nicht gespeichert werden:\n{ex.Message}", AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, F("Vorgabe_NichtSpeichern", ex.Message), AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
             jobPath = Path.GetFullPath(file);
             dirty = false;
             if (!fromExplorer) Settings.SaveLastJob(jobPath);
             UpdateTitle();
-            SetStatus(lblStatus, $"Vorgabe „{Path.GetFileName(jobPath)}“ gespeichert.", announce: true);
+            string saved = Path.GetFileName(jobPath);
+            SetStatus(lblStatus, () => F("Status_VorgabeGespeichert", saved), announce: true);
             return true;
         }
 
@@ -569,7 +658,7 @@ namespace HubeSoft.FastDelete
         private bool ConfirmDiscard()
         {
             if (!dirty || jobPath == null) return true;
-            DialogResult r = MessageBox.Show(this, $"Die Vorgabe „{Path.GetFileName(jobPath)}“ wurde geändert. Änderungen speichern?",
+            DialogResult r = MessageBox.Show(this, F("Frage_Aenderungen", Path.GetFileName(jobPath)),
                 AppInfo.Name, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
             if (r == DialogResult.Cancel) return false;
             if (r == DialogResult.Yes) return SaveJob(jobPath);
@@ -584,12 +673,8 @@ namespace HubeSoft.FastDelete
             string cli = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath) ?? "", AppInfo.CliName + ".exe");
             string cmd = $"\"{cli}\" \"{jobPath}\" /yes /silent";
             Clipboard.SetText(cmd);
-            MessageBox.Show(this,
-                "Der Aufruf steht in der Zwischenablage:\n\n" + cmd + "\n\n" +
-                "In der Windows-Aufgabenplanung („Einfache Aufgabe erstellen“ › Aktion „Programm starten“) " +
-                "den Teil in den ersten Anführungszeichen als Programm und den Rest als Argumente eintragen.\n\n" +
-                "Mit Fenster statt ohne: HS-FastDelete.exe \"<Vorgabe>\" /auto",
-                AppInfo.Name + " – Aufgabenplanung", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, F("Aufgabe_Text", cmd), F("Aufgabe_Titel", AppInfo.Name),
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         // ------------------------------------------------------------------ Liste
@@ -597,7 +682,7 @@ namespace HubeSoft.FastDelete
         private void ChooseFiles()
         {
             if (Running) return;
-            using (var dlg = new OpenFileDialog { Title = "Dateien zum Löschen auswählen", Multiselect = true, DereferenceLinks = false })
+            using (var dlg = new OpenFileDialog { Title = T("Dialog_Dateien"), Multiselect = true, DereferenceLinks = false })
                 if (dlg.ShowDialog(this) == DialogResult.OK) AddPaths(dlg.FileNames);
         }
 
@@ -606,12 +691,12 @@ namespace HubeSoft.FastDelete
             if (Running) return;
             try
             {
-                List<string> folders = FolderPicker.Show(Handle, "Ordner zum Löschen auswählen (samt Inhalt)");
+                List<string> folders = FolderPicker.Show(Handle, T("Dialog_Ordner"));
                 if (folders.Count > 0) AddPaths(folders.ToArray());
             }
             catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException || ex is InvalidCastException)
             {
-                using (var dlg = new FolderBrowserDialog { Description = "Ordner zum Löschen auswählen (samt Inhalt)", ShowNewFolderButton = false })
+                using (var dlg = new FolderBrowserDialog { Description = T("Dialog_Ordner"), ShowNewFolderButton = false })
                     if (dlg.ShowDialog(this) == DialogResult.OK) AddPaths(new[] { dlg.SelectedPath });
             }
         }
@@ -652,8 +737,12 @@ namespace HubeSoft.FastDelete
                 DriveKind kind;
                 try { kind = PathRules.KindOf(pattern ? Path.GetDirectoryName(path) ?? path : path); }
                 catch { kind = DriveKind.Sonstiges; }
-                var item = new ListViewItem(path) { Tag = new Entry(path, kind == DriveKind.Lokal), ToolTipText = path };
-                item.SubItems.Add(pattern ? WithDrive("Muster", kind) : exists ? KindText(path, kind) : WithDrive("nicht vorhanden", kind));
+                var entry = new Entry(path, kind == DriveKind.Lokal)
+                {
+                    Art = pattern ? WithDrive("Art_Muster", kind) : exists ? KindText(path, kind) : WithDrive("Art_NichtVorhanden", kind)
+                };
+                var item = new ListViewItem(path) { Tag = entry, ToolTipText = path };
+                item.SubItems.Add(entry.Art());
                 item.SubItems.Add("");
                 list.Items.Add(item);
                 existing.Add(path);
@@ -664,28 +753,30 @@ namespace HubeSoft.FastDelete
             UpdateUi();
 
             if (blocked.Count > 0)
-                MessageBox.Show(this, "Diese Elemente werden zum Schutz nicht gelöscht:\n\n" + string.Join("\n", blocked.Take(10)),
+                MessageBox.Show(this, T("Meldung_Geschuetzt") + "\n\n" + string.Join("\n", blocked.Take(10)),
                     AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            if (missing.Count > 0)
-                SetStatus(lblStatus, missing.Count == 1 ? $"Nicht gefunden: {missing[0]}" : $"{missing.Count} Elemente wurden nicht gefunden.", announce: true);
+            if (missing.Count == 1)
+                SetStatus(lblStatus, () => F("Status_NichtGefunden", missing[0]), announce: true);
+            else if (missing.Count > 1)
+                SetStatus(lblStatus, () => F("Status_MehrereNichtGefunden", missing.Count), announce: true);
         }
 
-        private static string KindText(string path, DriveKind kind)
+        private static Func<string> KindText(string path, DriveKind kind)
         {
             uint attr = 0;
             try { attr = (uint)new FileInfo(PathRules.LongPath(path)).Attributes; }
             catch { /* Art bleibt allgemein */ }
             bool dir = (attr & 0x10) != 0, link = (attr & 0x400) != 0;
-            return WithDrive(link ? (dir ? "Verknüpfter Ordner" : "Verknüpfung") : dir ? "Ordner" : "Datei", kind);
+            return WithDrive(link ? (dir ? "Art_VerknuepfterOrdner" : "Art_Verknuepfung") : dir ? "Art_Ordner" : "Art_Datei", kind);
         }
 
-        private static string WithDrive(string what, DriveKind kind)
+        private static Func<string> WithDrive(string key, DriveKind kind)
         {
             switch (kind)
             {
-                case DriveKind.Netz: return what + " · Netzlaufwerk";
-                case DriveKind.Wechseldatentraeger: return what + " · Wechseldatenträger";
-                default: return what;
+                case DriveKind.Netz: return () => F("Laufwerk_Netz", T(key));
+                case DriveKind.Wechseldatentraeger: return () => F("Laufwerk_Wechsel", T(key));
+                default: return () => T(key);
             }
         }
 
@@ -703,10 +794,12 @@ namespace HubeSoft.FastDelete
             UpdateUi();
         }
 
-        private static void SetResult(ListViewItem item, string text, StatusKind kind)
+        private static void SetResult(ListViewItem item, Func<string> text, StatusKind kind)
         {
-            ((Entry)item.Tag).Kind = kind;
-            item.SubItems[2].Text = text;
+            var entry = (Entry)item.Tag;
+            entry.Kind = kind;
+            entry.Result = text;
+            item.SubItems[2].Text = text();
         }
 
         private IEnumerable<Entry> Entries => list.Items.Cast<ListViewItem>().Select(i => (Entry)i.Tag);
@@ -717,7 +810,7 @@ namespace HubeSoft.FastDelete
             bool empty = list.Items.Count == 0;
             list.Visible = !empty;
             dropZone.Visible = empty;
-            lblCount.Text = empty ? "" : $"{list.Items.Count} {(list.Items.Count == 1 ? "Eintrag" : "Einträge")}";
+            lblCount.Text = empty ? "" : list.Items.Count == 1 ? T("Ein_Eintrag") : F("Anzahl_Eintraege", list.Items.Count);
             btnRemove.Enabled = !Running && list.SelectedItems.Count > 0;
             btnStart.Enabled = Running || !empty;
             btnLog.Enabled = lastLog != null || DeleteLog.Latest() != null;
@@ -726,11 +819,10 @@ namespace HubeSoft.FastDelete
 
             int noBin = Entries.Count(e => !e.CanRecycle);
             lblModeHint.Text = noBin == 0
-                ? (rbRecycle.Checked ? "lässt sich im Papierkorb wiederherstellen"
-                   : mnuConfirm.Checked ? "lässt sich nicht rückgängig machen"
-                   : "lässt sich nicht rückgängig machen – ohne Rückfrage (Extras)")
-                : rbRecycle.Checked ? $"{noBin} {(noBin == 1 ? "Element liegt" : "Elemente liegen")} auf einem Netzlaufwerk oder Wechseldatenträger: nur endgültig möglich"
-                : "Netzlaufwerke und Wechseldatenträger haben keinen Papierkorb";
+                ? T(rbRecycle.Checked ? "Hinweis_Wiederherstellbar"
+                    : mnuConfirm.Checked ? "Hinweis_Unwiderruflich" : "Hinweis_OhneRueckfrage")
+                : !rbRecycle.Checked ? T("Hinweis_KeinPapierkorb")
+                : noBin == 1 ? T("Hinweis_EinNurEndgueltig") : F("Hinweis_NurEndgueltig", noBin);
             lblModeHint.ForeColor = noBin > 0 && rbRecycle.Checked ? Palette.StatusColor(StatusKind.Canceled) : Palette.SubtleText;
         }
 
@@ -741,6 +833,7 @@ namespace HubeSoft.FastDelete
             foreach (Control c in new Control[] { btnAddFiles, btnAddFolders, rbRecycle, rbPermanent, cmbParallel, numRetries, chkClose })
                 c.Enabled = on;
             mnuNew.Enabled = mnuOpen.Enabled = mnuAddFiles.Enabled = mnuAddFolders.Enabled = mnuExtras.Enabled = on;
+            mnuLanguage.Enabled = on;   // während eines Laufs bleibt die Sprache
             UpdateUi();
         }
 
@@ -752,7 +845,7 @@ namespace HubeSoft.FastDelete
             {
                 cts.Cancel();
                 btnStart.Enabled = false;
-                SetStatus(lblStatus, "Wird abgebrochen …", announce: true);
+                SetStatus(lblStatus, () => T("Status_Abbruch"), announce: true);
                 return;
             }
 
@@ -774,12 +867,13 @@ namespace HubeSoft.FastDelete
             // geänderte, bereits gespeicherte Vorgabe vor dem Lauf sichern (wie bei HS-Backup)
             if (dirty && jobPath != null && !SaveJob(jobPath)) return;
 
-            foreach (ListViewItem i in items) SetResult(i, "wartet", StatusKind.Ready);
+            foreach (ListViewItem i in items) SetResult(i, () => T("Status_Wartet"), StatusKind.Ready);
             cts = new CancellationTokenSource();
-            btnStart.Text = CancelText;
+            btnStart.Text = T("Knopf_Abbrechen");
             SetEditable(false);
             progress.Value = 0;
-            SetStatus(lblStatus, "Löschen läuft …", announce: true);
+            SetStatus(lblDetail, () => "", announce: false);
+            SetStatus(lblStatus, () => T("Status_Laeuft"), announce: true);
 
             var options = new RunOptions
             {
@@ -793,7 +887,7 @@ namespace HubeSoft.FastDelete
             string[] entries = items.Select(i => ((Entry)i.Tag).Path).ToArray();
             CancellationToken token = cts.Token;
             var p = new Progress<RunProgress>(ShowProgress);
-            foreach (ListViewItem i in items) SetResult(i, "wird gelöscht …", StatusKind.Busy);
+            foreach (ListViewItem i in items) SetResult(i, () => T("Status_WirdGeloescht"), StatusKind.Busy);
 
             RunResult result;
             try
@@ -810,7 +904,7 @@ namespace HubeSoft.FastDelete
             {
                 cts.Dispose();
                 cts = null;
-                btnStart.Text = StartText;
+                btnStart.Text = T("Knopf_Loeschen");
                 btnStart.Enabled = true;
                 lblDetail.Text = "";
                 SetEditable(true);
@@ -819,19 +913,21 @@ namespace HubeSoft.FastDelete
             for (int k = 0; k < items.Count && k < result.Entries.Count; k++)
             {
                 EntryResult er = result.Entries[k];
-                SetResult(items[k], er.Text ?? "", KindOf(er.Status));
+                SetResult(items[k], () => er.Text ?? "", KindOf(er.Status));
                 ((Entry)items[k].Tag).Done = er.Status == EntryStatus.Erledigt;
             }
             if (!result.Canceled) progress.Value = 1000;
 
-            string origin = auto ? "automatisch (Vorgabe)" : fromExplorer ? "Explorer-Kontextmenü" : "Fenster";
+            string origin = T(auto ? "Aufruf_Automatisch" : fromExplorer ? "Aufruf_Explorer" : "Aufruf_Fenster");
             lastLog = DeleteLog.Write(result, origin, jobPath);
             ExitCode = result.ExitCode;
-            SetStatus(lblStatus, result.Summary(), announce: true);
+            SetStatus(lblStatus, result.Summary, announce: true);
             if (result.Errors.Count > 0)
-                lblDetail.Text = "Fehler: " + result.Errors[0] + (result.ErrorCount > 1 ? $" (und {Format.N(result.ErrorCount - 1)} weitere – siehe Protokoll)" : "");
+                SetStatus(lblDetail, () => result.ErrorCount > 1
+                    ? F("Fehler_Weitere", result.Errors[0], Format.N(result.ErrorCount - 1))
+                    : F("Fehler_Zeile", result.Errors[0]), announce: false);
             else if (lastLog == null)
-                lblDetail.Text = "Das Protokoll konnte nicht geschrieben werden.";
+                SetStatus(lblDetail, () => T("Status_ProtokollFehlt"), announce: false);
             UpdateUi();
 
             if (closeWhenDone || auto || (chkClose.Checked && result.ExitCode == 0)) { dirty = false; Close(); }
@@ -840,17 +936,17 @@ namespace HubeSoft.FastDelete
         private void ShowProgress(RunProgress x)
         {
             if (!Running) return;
-            string pass = x.Pass > 1 ? $"Durchlauf {x.Pass}: " : "";
+            string pass = x.Pass > 1 ? F("Durchlauf", x.Pass) : "";
             if (x.Recycling)
             {
                 progress.Value = x.ItemsTotal == 0 ? 0 : x.ItemsDone * 1000 / x.ItemsTotal;
-                lblStatus.Text = pass + $"Papierkorb: {x.ItemsDone} von {x.ItemsTotal} Elementen";
+                lblStatus.Text = pass + F("Fortschritt_Papierkorb", x.ItemsDone, x.ItemsTotal);
                 lblDetail.Text = x.Current;
                 return;
             }
             progress.Value = (int)Math.Min(1000, x.Done * 1000 / Math.Max(x.Found, 1));
-            lblStatus.Text = pass + $"{Format.N(x.Files)} Dateien und {Format.N(x.Folders)} Ordner gelöscht ({Format.Bytes(x.Bytes)})" +
-                             (x.Errors > 0 ? $", {Format.N(x.Errors)} Fehler" : "");
+            lblStatus.Text = pass + F("Fortschritt_Geloescht", Format.N(x.Files), Format.N(x.Folders), Format.Bytes(x.Bytes)) +
+                             (x.Errors > 0 ? F("Fortschritt_Fehler", Format.N(x.Errors)) : "");
             string rate = Format.Rate(x.Done, x.Elapsed);
             lblDetail.Text = (rate.Length > 0 ? rate + " · " : "") + x.Current;
         }
@@ -872,15 +968,13 @@ namespace HubeSoft.FastDelete
         {
             var sb = new StringBuilder();
             if (recycleWanted)
-                sb.Append(items.Count == 1
-                    ? "Dieses Element liegt auf einem Netzlaufwerk oder Wechseldatenträger. Dort gibt es keinen Papierkorb.\n\n"
-                    : $"{items.Count} Elemente liegen auf einem Netzlaufwerk oder Wechseldatenträger. Dort gibt es keinen Papierkorb.\n\n");
-            sb.Append(items.Count == 1 ? "Endgültig löschen?\n\n" : $"Diese {items.Count} Elemente endgültig löschen?\n\n");
+                sb.Append(items.Count == 1 ? T("Frage_EinOhnePapierkorb") : F("Frage_MehrereOhnePapierkorb", items.Count)).Append("\n\n");
+            sb.Append(items.Count == 1 ? T("Frage_EinEndgueltig") : F("Frage_MehrereEndgueltig", items.Count)).Append("\n\n");
             foreach (ListViewItem i in items.Take(8)) sb.Append("    ").Append(((Entry)i.Tag).Path).Append('\n');
-            if (items.Count > 8) sb.Append($"    … und {items.Count - 8} weitere\n");
-            sb.Append("\nDas lässt sich nicht rückgängig machen.");
-            if (!recycleWanted) sb.Append("\n\n(Diese Rückfrage lässt sich unter Extras abschalten.)");
-            return MessageBox.Show(this, sb.ToString(), AppInfo.Name + " – endgültig löschen", MessageBoxButtons.YesNo,
+            if (items.Count > 8) sb.Append("    ").Append(F("Frage_Weitere", items.Count - 8)).Append('\n');
+            sb.Append('\n').Append(T("Frage_Unwiderruflich"));
+            if (!recycleWanted) sb.Append("\n\n").Append(T("Frage_Abschaltbar"));
+            return MessageBox.Show(this, sb.ToString(), F("Frage_Titel", AppInfo.Name), MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
 
@@ -889,13 +983,13 @@ namespace HubeSoft.FastDelete
             string file = lastLog ?? DeleteLog.Latest();
             if (file == null || !File.Exists(file))
             {
-                SetStatus(lblStatus, "Es gibt noch kein Protokoll.", announce: true);
+                SetStatus(lblStatus, () => T("Status_KeinProtokoll"), announce: true);
                 return;
             }
             try { Process.Start(file); }   // öffnet mit dem Standardprogramm für .txt (meist Editor)
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Das Protokoll kann nicht geöffnet werden:\n{ex.Message}\n\n{file}", AppInfo.Name,
+                MessageBox.Show(this, F("Protokoll_NichtOeffnen", ex.Message, file), AppInfo.Name,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
@@ -909,33 +1003,26 @@ namespace HubeSoft.FastDelete
                 if (ExplorerIntegration.IsInstalled())
                 {
                     ExplorerIntegration.Uninstall();
-                    SetStatus(lblStatus, "Der Eintrag im Explorer-Kontextmenü wurde entfernt.", announce: true);
+                    SetStatus(lblStatus, () => T("Status_KontextEntfernt"), announce: true);
                 }
                 else
                 {
                     ExplorerIntegration.Install(Application.ExecutablePath);
-                    SetStatus(lblStatus, $"„{ExplorerIntegration.MenuText}“ steht jetzt im Kontextmenü des Explorers " +
-                                         "(Windows 11: unter „Weitere Optionen anzeigen“).", announce: true);
+                    SetStatus(lblStatus, () => F("Status_KontextEingetragen", ExplorerIntegration.MenuText), announce: true);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Der Eintrag im Kontextmenü konnte nicht geändert werden:\n{ex.Message}", AppInfo.Name,
+                MessageBox.Show(this, F("Kontext_Fehler", ex.Message), AppInfo.Name,
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
         private void ShowAbout()
         {
-            string text =
-                $"{AppInfo.Name}  Version {AppInfo.Version} (64 Bit)\n" +
-                $"{AppInfo.Description}\n\n" +
-                $"{AppInfo.Copyright}\n" +
-                "Lizenztext: siehe LICENSE.txt.\n\n" +
-                $"Programmseite: {AppInfo.ProjectPage}\n" +
-                $"Beschreibung: {AppInfo.ReadmeUrl}\n\n" +
-                "Programmseite jetzt im Browser öffnen?";
-            if (MessageBox.Show(this, text, "Über " + AppInfo.Name, MessageBoxButtons.YesNo, MessageBoxIcon.Information,
+            string text = F("Ueber_Text", AppInfo.Name, AppInfo.Version, AppInfo.Description, AppInfo.Copyright,
+                AppInfo.ProjectPage, AppInfo.ReadmeUrl);
+            if (MessageBox.Show(this, text, F("Ueber_Titel", AppInfo.Name), MessageBoxButtons.YesNo, MessageBoxIcon.Information,
                     MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 OpenUrl(AppInfo.ProjectPage);
         }
@@ -945,7 +1032,7 @@ namespace HubeSoft.FastDelete
             try { Process.Start(url); }
             catch (Exception ex)
             {
-                MessageBox.Show(this, $"Der Browser kann nicht geöffnet werden:\n{ex.Message}\n\nAdresse: {url}",
+                MessageBox.Show(this, F("Fehler_Browser", ex.Message, url),
                     AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

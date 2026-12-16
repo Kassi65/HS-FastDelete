@@ -1,0 +1,334 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Beschreibung" xml:space="preserve"><value>Delete files and folders in a flash – permanently or to the Recycle Bin</value></data>
+  <data name="Menuezeile" xml:space="preserve"><value>Menu bar</value></data>
+  <data name="Menu_Datei" xml:space="preserve"><value>&amp;File</value></data>
+  <data name="Menu_Darstellung" xml:space="preserve"><value>&amp;Appearance</value></data>
+  <data name="Menu_Sprache" xml:space="preserve"><value>Lan&amp;guage</value></data>
+  <data name="Menu_Extras" xml:space="preserve"><value>E&amp;xtras</value></data>
+  <data name="Menu_Hilfe" xml:space="preserve"><value>&amp;Help</value></data>
+  <data name="Menu_Neu" xml:space="preserve"><value>&amp;New</value></data>
+  <data name="Menu_Oeffnen" xml:space="preserve"><value>&amp;Open preset …</value></data>
+  <data name="Menu_Speichern" xml:space="preserve"><value>&amp;Save preset</value></data>
+  <data name="Menu_SpeichernUnter" xml:space="preserve"><value>Save preset &amp;as …</value></data>
+  <data name="Menu_Dateien" xml:space="preserve"><value>Add f&amp;iles …</value></data>
+  <data name="Menu_Ordner" xml:space="preserve"><value>Add &amp;folders …</value></data>
+  <data name="Menu_Leeren" xml:space="preserve"><value>Clear &amp;list</value></data>
+  <data name="Menu_Protokollordner" xml:space="preserve"><value>Open lo&amp;g folder</value></data>
+  <data name="Menu_Beenden" xml:space="preserve"><value>E&amp;xit</value></data>
+  <data name="Menu_Nachfragen" xml:space="preserve"><value>As&amp;k before deleting permanently</value></data>
+  <data name="Menu_Schreibschutz" xml:space="preserve"><value>Delete &amp;read-only files (remove write protection)</value></data>
+  <data name="Menu_Explorer" xml:space="preserve"><value>Add to the &amp;Explorer context menu</value></data>
+  <data name="Menu_Aufgabe" xml:space="preserve"><value>Copy command for &amp;Task Scheduler</value></data>
+  <data name="Menu_Befehlszeile" xml:space="preserve"><value>Command &amp;line and automation …</value></data>
+  <data name="Menu_Webseite" xml:space="preserve"><value>&amp;Program page on hubesoft.de</value></data>
+  <data name="Menu_Readme" xml:space="preserve"><value>Description on &amp;GitHub (README)</value></data>
+  <data name="Menu_Ueber" xml:space="preserve"><value>A&amp;bout {0} …</value></data>
+  <data name="Karte_Elemente" xml:space="preserve"><value>Items to delete</value></data>
+  <data name="Knopf_Dateien" xml:space="preserve"><value>Add f&amp;iles …</value></data>
+  <data name="Knopf_Ordner" xml:space="preserve"><value>Add f&amp;olders …</value></data>
+  <data name="Knopf_Entfernen" xml:space="preserve"><value>R&amp;emove selected</value></data>
+  <data name="Spalte_Pfad" xml:space="preserve"><value>Path</value></data>
+  <data name="Spalte_Art" xml:space="preserve"><value>Type</value></data>
+  <data name="Spalte_Ergebnis" xml:space="preserve"><value>Result</value></data>
+  <data name="Liste_Info" xml:space="preserve"><value>Files and folders to be deleted, with the result. Del removes selected entries from the list.</value></data>
+  <data name="Ablage_Haupt" xml:space="preserve"><value>Drag files and folders here</value></data>
+  <data name="Ablage_Unter" xml:space="preserve"><value>or click here to select folders</value></data>
+  <data name="Ablage_Name" xml:space="preserve"><value>Add folders – or drag files and folders here</value></data>
+  <data name="Feld_Loeschart" xml:space="preserve"><value>Method:</value></data>
+  <data name="Wahl_Papierkorb" xml:space="preserve"><value>To Recycle &amp;Bin</value></data>
+  <data name="Wahl_Endgueltig" xml:space="preserve"><value>Delete &amp;permanently</value></data>
+  <data name="Feld_Gleichzeitig" xml:space="preserve"><value>&amp;Threads:</value></data>
+  <data name="Name_Gleichzeitig" xml:space="preserve"><value>Threads</value></data>
+  <data name="Wahl_Automatisch" xml:space="preserve"><value>automatic</value></data>
+  <data name="Hinweis_Threads" xml:space="preserve"><value>Threads for permanent deletion; automatic adapts to the drive</value></data>
+  <data name="Feld_Wiederholen" xml:space="preserve"><value>Ret&amp;ries:</value></data>
+  <data name="Name_Wiederholen" xml:space="preserve"><value>Retries</value></data>
+  <data name="Hinweis_Wiederholen" xml:space="preserve"><value>extra passes after errors until none occur (0 = none, at most 100)</value></data>
+  <data name="Feld_Danach" xml:space="preserve"><value>Afterwards:</value></data>
+  <data name="Option_Schliessen" xml:space="preserve"><value>&amp;Close window after deleting without errors</value></data>
+  <data name="Info_Endgueltig" xml:space="preserve"><value>Bypasses the Recycle Bin – cannot be undone. The only option on network drives.</value></data>
+  <data name="Info_Schliessen" xml:space="preserve"><value>Closes the window when everything was deleted without errors</value></data>
+  <data name="Knopf_Protokoll" xml:space="preserve"><value>Show &amp;log</value></data>
+  <data name="Info_Protokoll" xml:space="preserve"><value>Opens the log of the last deletion</value></data>
+  <data name="Knopf_Loeschen" xml:space="preserve"><value>&amp;Delete</value></data>
+  <data name="Knopf_Abbrechen" xml:space="preserve"><value>Ca&amp;ncel</value></data>
+  <data name="Name_AktuellerOrdner" xml:space="preserve"><value>Current folder</value></data>
+  <data name="Name_Fortschritt" xml:space="preserve"><value>Progress</value></data>
+  <data name="Status_Bereit" xml:space="preserve"><value>Ready.</value></data>
+  <data name="Titel_Vorgabe" xml:space="preserve"><value>Preset: {0}</value></data>
+  <data name="Titel_VorgabeGeaendert" xml:space="preserve"><value>Preset: {0} (changed)</value></data>
+  <data name="Vorgabe_NichtOeffnen" xml:space="preserve"><value>The preset cannot be opened:
+{0}
+
+{1}</value></data>
+  <data name="Status_VorgabeGeoeffnet" xml:space="preserve"><value>Preset “{0}” opened.</value></data>
+  <data name="Status_VorgabeGespeichert" xml:space="preserve"><value>Preset “{0}” saved.</value></data>
+  <data name="Dialog_VorgabeOeffnen" xml:space="preserve"><value>Open preset</value></data>
+  <data name="Dialog_VorgabeSpeichern" xml:space="preserve"><value>Save preset</value></data>
+  <data name="Datei_Vorschlag" xml:space="preserve"><value>Cleanup.fdel</value></data>
+  <data name="Liste_LeerSpeichern" xml:space="preserve"><value>The list is empty – there is nothing to save.</value></data>
+  <data name="Vorgabe_NichtSpeichern" xml:space="preserve"><value>The preset cannot be saved:
+{0}</value></data>
+  <data name="Frage_Aenderungen" xml:space="preserve"><value>The preset “{0}” has been changed. Save changes?</value></data>
+  <data name="Aufgabe_Text" xml:space="preserve"><value>The command is on the clipboard:
+
+{0}
+
+In Windows Task Scheduler (“Create Basic Task” › action “Start a program”), enter the part in the first quotation marks as the program and the rest as arguments.
+
+With a window instead of without: HS-FastDelete.exe "&lt;preset&gt;" /auto</value></data>
+  <data name="Aufgabe_Titel" xml:space="preserve"><value>{0} – Task Scheduler</value></data>
+  <data name="Dialog_Dateien" xml:space="preserve"><value>Select files to delete</value></data>
+  <data name="Dialog_Ordner" xml:space="preserve"><value>Select folders to delete (including contents)</value></data>
+  <data name="Art_Muster" xml:space="preserve"><value>Pattern</value></data>
+  <data name="Art_NichtVorhanden" xml:space="preserve"><value>not present</value></data>
+  <data name="Art_Ordner" xml:space="preserve"><value>Folder</value></data>
+  <data name="Art_Datei" xml:space="preserve"><value>File</value></data>
+  <data name="Art_Verknuepfung" xml:space="preserve"><value>Link</value></data>
+  <data name="Art_VerknuepfterOrdner" xml:space="preserve"><value>Linked folder</value></data>
+  <data name="Laufwerk_Netz" xml:space="preserve"><value>{0} · network drive</value></data>
+  <data name="Laufwerk_Wechsel" xml:space="preserve"><value>{0} · removable drive</value></data>
+  <data name="Meldung_Geschuetzt" xml:space="preserve"><value>For protection, these items will not be deleted:</value></data>
+  <data name="Status_NichtGefunden" xml:space="preserve"><value>Not found: {0}</value></data>
+  <data name="Status_MehrereNichtGefunden" xml:space="preserve"><value>{0} items were not found.</value></data>
+  <data name="Ein_Eintrag" xml:space="preserve"><value>1 entry</value></data>
+  <data name="Anzahl_Eintraege" xml:space="preserve"><value>{0:N0} entries</value></data>
+  <data name="Hinweis_Wiederherstellbar" xml:space="preserve"><value>can be restored from the Recycle Bin</value></data>
+  <data name="Hinweis_Unwiderruflich" xml:space="preserve"><value>cannot be undone</value></data>
+  <data name="Hinweis_OhneRueckfrage" xml:space="preserve"><value>cannot be undone – no confirmation (Extras)</value></data>
+  <data name="Hinweis_EinNurEndgueltig" xml:space="preserve"><value>1 item is on a network or removable drive: permanent deletion only</value></data>
+  <data name="Hinweis_NurEndgueltig" xml:space="preserve"><value>{0} items are on a network or removable drive: permanent deletion only</value></data>
+  <data name="Hinweis_KeinPapierkorb" xml:space="preserve"><value>Network and removable drives have no Recycle Bin</value></data>
+  <data name="Status_Nachfragen" xml:space="preserve"><value>You will be asked again before permanent deletion.</value></data>
+  <data name="Status_OhneRueckfrage" xml:space="preserve"><value>Permanent deletion now starts without confirmation.</value></data>
+  <data name="Status_SchreibschutzAn" xml:space="preserve"><value>Read-only files are deleted too during permanent deletion (write protection is removed).</value></data>
+  <data name="Status_SchreibschutzAus" xml:space="preserve"><value>Read-only files are kept during permanent deletion and listed in the log.</value></data>
+  <data name="Cli_Titel" xml:space="preserve"><value>{0}.exe – command line and automation</value></data>
+  <data name="Cli_ImFenster" xml:space="preserve"><value>Run with a window and close it afterwards:
+  HS-FastDelete.exe &lt;preset.fdel&gt; /auto</value></data>
+  <data name="Status_Abbruch" xml:space="preserve"><value>Cancelling …</value></data>
+  <data name="Status_Wartet" xml:space="preserve"><value>waiting</value></data>
+  <data name="Status_Laeuft" xml:space="preserve"><value>Deleting …</value></data>
+  <data name="Status_WirdGeloescht" xml:space="preserve"><value>deleting …</value></data>
+  <data name="Aufruf_Automatisch" xml:space="preserve"><value>automatic (preset)</value></data>
+  <data name="Aufruf_Explorer" xml:space="preserve"><value>Explorer context menu</value></data>
+  <data name="Aufruf_Fenster" xml:space="preserve"><value>Window</value></data>
+  <data name="Aufruf_Befehlszeile" xml:space="preserve"><value>Command line</value></data>
+  <data name="Fehler_Zeile" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Fehler_Weitere" xml:space="preserve"><value>Error: {0} (and {1} more – see log)</value></data>
+  <data name="Status_ProtokollFehlt" xml:space="preserve"><value>The log could not be written.</value></data>
+  <data name="Durchlauf" xml:space="preserve"><value>Pass {0}: </value></data>
+  <data name="Fortschritt_Papierkorb" xml:space="preserve"><value>Recycle Bin: {0} of {1} items</value></data>
+  <data name="Fortschritt_Geloescht" xml:space="preserve"><value>{0} files and {1} folders deleted ({2})</value></data>
+  <data name="Fortschritt_Fehler" xml:space="preserve"><value>, {0} errors</value></data>
+  <data name="Frage_EinOhnePapierkorb" xml:space="preserve"><value>This item is on a network or removable drive. There is no Recycle Bin there.</value></data>
+  <data name="Frage_MehrereOhnePapierkorb" xml:space="preserve"><value>{0} items are on a network or removable drive. There is no Recycle Bin there.</value></data>
+  <data name="Frage_EinEndgueltig" xml:space="preserve"><value>Delete permanently?</value></data>
+  <data name="Frage_MehrereEndgueltig" xml:space="preserve"><value>Permanently delete these {0} items?</value></data>
+  <data name="Frage_Weitere" xml:space="preserve"><value>… and {0} more</value></data>
+  <data name="Frage_Unwiderruflich" xml:space="preserve"><value>This cannot be undone.</value></data>
+  <data name="Frage_Abschaltbar" xml:space="preserve"><value>(This confirmation can be turned off under Extras.)</value></data>
+  <data name="Frage_Titel" xml:space="preserve"><value>{0} – delete permanently</value></data>
+  <data name="Status_KeinProtokoll" xml:space="preserve"><value>There is no log yet.</value></data>
+  <data name="Protokoll_NichtOeffnen" xml:space="preserve"><value>The log cannot be opened:
+{0}
+
+{1}</value></data>
+  <data name="Status_KontextEntfernt" xml:space="preserve"><value>The entry in the Explorer context menu has been removed.</value></data>
+  <data name="Status_KontextEingetragen" xml:space="preserve"><value>“{0}” is now in the Explorer context menu (Windows 11: under “Show more options”).</value></data>
+  <data name="Kontext_Fehler" xml:space="preserve"><value>The context menu entry could not be changed:
+{0}</value></data>
+  <data name="Ueber_Text" xml:space="preserve"><value>{0}  version {1} (64-bit)
+{2}
+
+{3}
+Licence text: see LICENSE.txt.
+
+Program page: {4}
+Description: {5}
+
+Open the program page in your browser now?</value></data>
+  <data name="Ueber_Titel" xml:space="preserve"><value>About {0}</value></data>
+  <data name="Fehler_Browser" xml:space="preserve"><value>The browser cannot be opened:
+{0}
+
+Address: {1}</value></data>
+  <data name="Hilfe_Titel" xml:space="preserve"><value>{0} – Help</value></data>
+  <data name="Hilfe_Text" xml:space="preserve"><value>Usage:   HS-FastDelete.exe [path ...]
+         HS-FastDelete.exe preset.fdel [/auto]
+
+no parameters	opens the preset used last (if any).
+path ...		opens the window with these files and folders;
+		nothing is deleted until you click “Delete”.
+preset.fdel	opens a saved preset.
+preset.fdel /auto	runs the preset at once without confirmation and closes
+		the window afterwards – e.g. for Windows Task Scheduler.
+/lang:de|en|es|fr	language for this start.
+
+Exit codes: 0 = no errors, 1 = with errors, 2 = cancelled, 3 = invalid preset.
+
+Without a window (for scripts) use the command line:
+HS-fDel.exe &lt;path&gt; [/permanent] [/yes] … (help: HS-fDel.exe /?)</value></data>
+  <data name="Vorgabe_NichtGefunden" xml:space="preserve"><value>The preset “{0}” was not found.</value></data>
+  <data name="Auto_BrauchtVorgabe" xml:space="preserve"><value>/auto needs a preset (*.fdel).</value></data>
+  <data name="Menue_Kontext" xml:space="preserve"><value>Delete with HS-FastDelete</value></data>
+  <data name="Einheiten" xml:space="preserve"><value>bytes|KB|MB|GB|TB</value></data>
+  <data name="Rate_Elemente" xml:space="preserve"><value>{0} items/s</value></data>
+  <data name="Sum_EinElement" xml:space="preserve"><value>{0} item moved to the Recycle Bin</value></data>
+  <data name="Sum_Elemente" xml:space="preserve"><value>{0} items moved to the Recycle Bin</value></data>
+  <data name="Sum_Endgueltig" xml:space="preserve"><value>{0} {1} and {2} {3} permanently deleted ({4})</value></data>
+  <data name="Wort_Datei" xml:space="preserve"><value>file</value></data>
+  <data name="Wort_Dateien" xml:space="preserve"><value>files</value></data>
+  <data name="Wort_EinOrdner" xml:space="preserve"><value>folder</value></data>
+  <data name="Wort_Ordner" xml:space="preserve"><value>folders</value></data>
+  <data name="Sum_EineGeschuetzte" xml:space="preserve"><value>{0} read-only file not deleted</value></data>
+  <data name="Sum_Geschuetzte" xml:space="preserve"><value>{0} read-only files not deleted</value></data>
+  <data name="Sum_EinFehlend" xml:space="preserve"><value>{0} entry not present</value></data>
+  <data name="Sum_Fehlend" xml:space="preserve"><value>{0} entries not present</value></data>
+  <data name="Sum_EinFehler" xml:space="preserve"><value>{0} error</value></data>
+  <data name="Sum_Fehler" xml:space="preserve"><value>{0} errors</value></data>
+  <data name="Sum_Nichts" xml:space="preserve"><value>Nothing deleted</value></data>
+  <data name="Sum_In" xml:space="preserve"><value>{0} in {1}.</value></data>
+  <data name="Sum_InDurchlaeufen" xml:space="preserve"><value>{0} in {1} ({2} passes).</value></data>
+  <data name="Sum_Abgebrochen" xml:space="preserve"><value>Cancelled. {0}</value></data>
+  <data name="Log_Titel" xml:space="preserve"><value>{0} {1} – log</value></data>
+  <data name="Log_Vorgabe" xml:space="preserve"><value>Preset</value></data>
+  <data name="Log_Keine" xml:space="preserve"><value>(none)</value></data>
+  <data name="Log_Aufruf" xml:space="preserve"><value>Started from</value></data>
+  <data name="Log_Loeschart" xml:space="preserve"><value>Method</value></data>
+  <data name="Modus_Endgueltig" xml:space="preserve"><value>delete permanently</value></data>
+  <data name="Modus_Papierkorb" xml:space="preserve"><value>to the Recycle Bin</value></data>
+  <data name="Log_Schreibschutz" xml:space="preserve"><value>Read-only</value></data>
+  <data name="Log_SchutzAufheben" xml:space="preserve"><value>remove protection and delete files</value></data>
+  <data name="Log_SchutzBleibt" xml:space="preserve"><value>do not delete read-only files</value></data>
+  <data name="Log_Gestartet" xml:space="preserve"><value>Started</value></data>
+  <data name="Log_Beendet" xml:space="preserve"><value>Finished</value></data>
+  <data name="Log_Dauer" xml:space="preserve"><value>Duration</value></data>
+  <data name="Log_Threads" xml:space="preserve"><value>Threads</value></data>
+  <data name="Log_Durchlaeufe" xml:space="preserve"><value>Passes</value></data>
+  <data name="Log_DurchlaeufeWert" xml:space="preserve"><value>{0} (first pass with {1} errors, then retries)</value></data>
+  <data name="Log_Eintraege" xml:space="preserve"><value>Entries:</value></data>
+  <data name="Log_Ergebnis" xml:space="preserve"><value>Result: {0}</value></data>
+  <data name="Log_Fehler" xml:space="preserve"><value>Errors ({0}):</value></data>
+  <data name="Log_FehlerGekuerzt" xml:space="preserve"><value>Errors ({0}, the first {1}):</value></data>
+  <data name="Log_Geschuetzte" xml:space="preserve"><value>Read-only files ({0}):</value></data>
+  <data name="Log_GeschuetzteGekuerzt" xml:space="preserve"><value>Read-only files ({0}, the first {1}):</value></data>
+  <data name="Log_Behalten" xml:space="preserve"><value>not deleted (to delete them: Extras &gt; Delete read-only files, or /readonly):</value></data>
+  <data name="Log_Geloescht" xml:space="preserve"><value>Protection removed and deleted:</value></data>
+  <data name="Stat_Erledigt" xml:space="preserve"><value>done</value></data>
+  <data name="Stat_Uebersprungen" xml:space="preserve"><value>skipped</value></data>
+  <data name="Stat_Abgebrochen" xml:space="preserve"><value>cancelled</value></data>
+  <data name="Stat_Teilweise" xml:space="preserve"><value>partial</value></data>
+  <data name="Stat_Fehler" xml:space="preserve"><value>error</value></data>
+  <data name="Job_NichtMehr" xml:space="preserve"><value>no longer present</value></data>
+  <data name="Job_ImDurchlauf" xml:space="preserve"><value>{0} (on pass {1})</value></data>
+  <data name="Job_NichtVorhanden" xml:space="preserve"><value>not present</value></data>
+  <data name="Job_Geschuetzt" xml:space="preserve"><value>protected: {0}</value></data>
+  <data name="Job_KeinPapierkorb" xml:space="preserve"><value>no Recycle Bin on network and removable drives – choose permanent deletion</value></data>
+  <data name="Job_Nichts" xml:space="preserve"><value>nothing deleted</value></data>
+  <data name="Job_Abgebrochen" xml:space="preserve"><value>cancelled</value></data>
+  <data name="Job_NichtBearbeitet" xml:space="preserve"><value>not processed</value></data>
+  <data name="Job_Papierkorb" xml:space="preserve"><value>moved to Recycle Bin</value></data>
+  <data name="Job_Endgueltig" xml:space="preserve"><value>permanently deleted</value></data>
+  <data name="Job_Gemischt" xml:space="preserve"><value>deleted (partly to Recycle Bin)</value></data>
+  <data name="Job_Elemente" xml:space="preserve"><value>{0} items {1}</value></data>
+  <data name="Err_Unvollstaendig" xml:space="preserve"><value>not completely deleted</value></data>
+  <data name="Err_KeinPapierkorbLaufwerk" xml:space="preserve"><value>This drive has no Recycle Bin.</value></data>
+  <data name="Err_NichtGefunden" xml:space="preserve"><value>The item was not found.</value></data>
+  <data name="Err_NichtVerschoben" xml:space="preserve"><value>not moved to the Recycle Bin</value></data>
+  <data name="Fortschritt_Windows" xml:space="preserve"><value>Windows is moving to the Recycle Bin …</value></data>
+  <data name="Err_Status" xml:space="preserve"><value>Error 0x{0}</value></data>
+  <data name="Pfad_Leer" xml:space="preserve"><value>Empty path.</value></data>
+  <data name="Pfad_Ungueltig" xml:space="preserve"><value>invalid path ({0})</value></data>
+  <data name="Pfad_Platzhalter" xml:space="preserve"><value>Wildcards are only allowed in the last part of the path: {0}</value></data>
+  <data name="Schutz_Wurzel" xml:space="preserve"><value>A whole drive or share cannot be deleted.</value></data>
+  <data name="Schutz_Systemordner" xml:space="preserve"><value>“{0}” is a Windows system folder.</value></data>
+  <data name="Schutz_Konto" xml:space="preserve"><value>“{0}” is a protected folder of Windows or the user account.</value></data>
+  <data name="Schutz_Baum" xml:space="preserve"><value>“{0}” is inside a protected system folder ({1}).</value></data>
+  <data name="Kontext_ProgrammFehlt" xml:space="preserve"><value>The program was not found.</value></data>
+  <data name="Kontext_AlleBenutzer" xml:space="preserve"><value>The entry was created when installing for all users. It can only be removed by reinstalling (without “context menu”) or uninstalling.</value></data>
+  <data name="Vorgabe_Filter" xml:space="preserve"><value>HS-FastDelete presets (*.fdel)|*.fdel|All files (*.*)|*.*</value></data>
+  <data name="Vorgabe_Kopf1" xml:space="preserve"><value>HS-FastDelete preset – one path per line (wildcards * and ? allowed in the last part)</value></data>
+  <data name="Vorgabe_Kopf2" xml:space="preserve"><value>Run: HS-fDel.exe "{0}" /yes   or   HS-FastDelete.exe "{0}" /auto</value></data>
+  <data name="Cli_Unbekannt" xml:space="preserve"><value>Unknown switch “{0}”.</value></data>
+  <data name="Cli_Parallel" xml:space="preserve"><value>/parallel expects a number from 1 to 64, e.g. /parallel:8.</value></data>
+  <data name="Cli_Retry" xml:space="preserve"><value>/retry expects a number from 0 to {0}, e.g. /retry:3.</value></data>
+  <data name="Cli_Save" xml:space="preserve"><value>/save expects a file name, e.g. /save:D:\Cleanup.fdel.</value></data>
+  <data name="Cli_Batch" xml:space="preserve"><value>/batch expects a number from 16 to 1000000.</value></data>
+  <data name="Cli_Method" xml:space="preserve"><value>/method: NtRelativ, NtBeimSchliessen or Win32Pfad.</value></data>
+  <data name="Cli_Kontext" xml:space="preserve"><value>/contextmenu expects :on or :off.</value></data>
+  <data name="Cli_PfadAngeben" xml:space="preserve"><value>Please specify at least one path.</value></data>
+  <data name="Con_KeinePfade" xml:space="preserve"><value>The preset contains no paths.</value></data>
+  <data name="Con_PlatzhalterLeer" xml:space="preserve"><value>The wildcards matched nothing.</value></data>
+  <data name="Con_NichtGefunden" xml:space="preserve"><value>{0}: not found.</value></data>
+  <data name="Con_KeinPapierkorb" xml:space="preserve"><value>{0}: There is no Recycle Bin on network and removable drives. Use /permanent to delete permanently.</value></data>
+  <data name="Con_Abgebrochen" xml:space="preserve"><value>Cancelled – nothing deleted.</value></data>
+  <data name="Con_Gespeichert" xml:space="preserve"><value>Preset saved: {0}</value></data>
+  <data name="Con_AusfuehrenMit" xml:space="preserve"><value>Run with: {0}</value></data>
+  <data name="Con_NichtSpeichern" xml:space="preserve"><value>The preset cannot be saved: {0}</value></data>
+  <data name="Con_Hilfe" xml:space="preserve"><value>Help:  {0}.exe /?</value></data>
+  <data name="Con_Eingetragen" xml:space="preserve"><value>Added: “{0}” in the Explorer context menu.</value></data>
+  <data name="Con_Win11" xml:space="preserve"><value>Windows 11: under “Show more options” (Shift+F10).</value></data>
+  <data name="Con_BrauchtJa" xml:space="preserve"><value>Permanent deletion without a console needs /yes.</value></data>
+  <data name="Con_Endgueltig" xml:space="preserve"><value>Delete permanently:</value></data>
+  <data name="Con_EndgueltigMehrere" xml:space="preserve"><value>Delete permanently ({0} items):</value></data>
+  <data name="Con_Frage" xml:space="preserve"><value>This cannot be undone. Continue? (y/n) </value></data>
+  <data name="Con_Ja" xml:space="preserve"><value>y|yes</value></data>
+  <data name="Con_VorgabeZeile" xml:space="preserve"><value>Preset: {0} ({1})</value></data>
+  <data name="Con_WeitereFehler" xml:space="preserve"><value>... and {0} more, see log.</value></data>
+  <data name="Con_Protokoll" xml:space="preserve"><value>Log: {0}</value></data>
+  <data name="Con_Papierkorb" xml:space="preserve"><value>Recycle Bin: {0} of {1} - {2}</value></data>
+  <data name="Con_Fortschritt" xml:space="preserve"><value>{0} files, {1} folders deleted ({2}), {3} errors - {4}</value></data>
+  <data name="Cli_Hilfe" xml:space="preserve"><value>Usage:
+  HS-fDel.exe &lt;path&gt; [&lt;path&gt; ...] [options]
+  HS-fDel.exe &lt;preset.fdel&gt; [&lt;path&gt; ...] [options]
+  HS-fDel.exe /contextmenu:on | /contextmenu:off
+
+  &lt;path&gt;              file or folder (including contents); several allowed.
+                      Wildcards * and ? in the last part (e.g. C:\Temp\*.tmp).
+  &lt;preset.fdel&gt;       saved preset (paths and options, created in HS-FastDelete
+                      or with /save) - for recurring and scheduled deletions.
+                      Paths of a preset that do not exist are skipped
+                      (no error). Switches override the preset.
+
+Options:
+  /recycle            move to the Recycle Bin (default).
+  /permanent          delete permanently - the only option on network and
+                      removable drives.
+  /yes                no confirmation (for scripts).
+  /parallel:&lt;n&gt;       number of threads, 1-64 (default: automatic).
+  /readonly           delete read-only files as well (remove protection).
+                      Without this switch they are kept and listed in the log.
+  /retry:&lt;n&gt;          up to n extra passes after errors until none occur
+                      (0-100, default 0).
+  /silent             no progress display, only the result.
+  /save:&lt;file.fdel&gt;   save paths and options as a preset without deleting.
+  /nolog              do not write a log (default: log in
+                      %LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle).
+  /contextmenu:on     add "Delete with HS-FastDelete" to the Explorer context
+  /contextmenu:off    menu, or remove it again (current user).
+  /lang:de|en|es|fr   language of the messages (default: as chosen in the
+                      program, otherwise as Windows).
+  /?                  this help.
+
+Switches may start with / or -. Put paths containing spaces in "...".
+The German switches of earlier versions (/endgueltig, /ja, /ruhig ...) still work.
+Links (junctions, symbolic links) are only deleted as links, their target is
+left untouched. Drives and system folders are not deleted.
+
+Exit codes: 0 = no errors, 1 = with errors, 2 = cancelled (Ctrl+C or No),
+            3 = invalid call, path or method.
+
+Examples:
+  HS-fDel.exe "D:\Projects\old"                       (to the Recycle Bin)
+  HS-fDel.exe D:\Build\obj D:\Build\bin /permanent /yes
+  HS-fDel.exe \\nas\data\temp /permanent
+  HS-fDel.exe D:\Build\obj D:\Temp\*.tmp /permanent /save:D:\Cleanup.fdel
+  HS-fDel.exe D:\Cleanup.fdel /yes /silent    (e.g. in Windows Task Scheduler)
+</value></data>
+</root>

@@ -178,12 +178,12 @@ namespace HubeSoft.FastDelete
             return NtSetInformationFile(handle, out _, &info, (uint)sizeof(FileBasicInfo), FileBasicInformation);
         }
 
-        /// <summary>Deutscher Fehlertext von Windows zu einem NTSTATUS.</summary>
+        /// <summary>Fehlertext von Windows (in der Windows-Sprache) zu einem NTSTATUS.</summary>
         public static string Message(int status)
         {
             int win32 = RtlNtStatusToDosError(status);
             string text = new Win32Exception(win32).Message.Trim();
-            return string.IsNullOrEmpty(text) ? $"Fehler 0x{status:X8}" : text;
+            return string.IsNullOrEmpty(text) ? Texte.F("Err_Status", status.ToString("X8")) : text;
         }
 
         /// <summary>

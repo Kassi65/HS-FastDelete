@@ -8,7 +8,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyTitle>HS-FastDelete</AssemblyTitle>
-    <Description>Dateien und Ordner blitzschnell löschen – endgültig oder in den Papierkorb</Description>
+    <Description>Delete files and folders in a flash – permanently or to the Recycle Bin</Description>
   </PropertyGroup>
 
   <ItemGroup>
@@ -16,12 +16,16 @@
     <ProjectReference Include="..\HSFastDelete.Core\HSFastDelete.Core.csproj" />
     <!-- Programmsymbol zusätzlich als Ressource: für Kopfbereich und Fenster in passender Größe -->
     <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+    <!-- Texte der Design-Bausteine: fester Ressourcenname, unabhängig vom Programm -->
+    <EmbeddedResource Update="Design\DesignTexte*.resx" LogicalName="HubeSoft.Design.%(Filename).resources" />
+    <!-- Sprache.cs übersetzt die Kernbibliothek -->
+    <Compile Remove="Design\Sprache.cs" />
   </ItemGroup>
 
   <!-- Lizenz und ReadMe neben die exe kopieren -->
   <ItemGroup>
     <None Include="..\..\LICENSE.txt" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="..\..\ReadMe.txt" Link="ReadMe.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\ReadMe*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -1,13 +1,14 @@
 ﻿#Requires -Version 5.1
 <#
   Nimmt das Programmfenster als PNG auf (per PrintWindow – fremde Fenster landen nicht im Bild).
-  Die Darstellung wird vorübergehend in einstellungen.ini gesetzt und danach wiederhergestellt.
-  Beispiel:  .\tools\Screenshot.ps1 -Darstellung Dunkel -Ziel docs\screenshot-dunkel.png
+  Darstellung und Sprache werden vorübergehend in einstellungen.ini gesetzt und danach wiederhergestellt.
+  Beispiel:  .\tools\Screenshot.ps1 -Darstellung Dunkel -Sprache en
   Für veröffentlichte Bilder nur neutrale Demo-Inhalte zeigen (keine Benutzernamen, privaten Pfade).
 #>
 param(
     [ValidateSet('System', 'Hell', 'Dunkel')][string]$Darstellung = 'Hell',
-    [string]$Ziel = (Join-Path $PSScriptRoot "..\docs\screenshot-$($Darstellung.ToLower()).png"),
+    [ValidateSet('de', 'en', 'es', 'fr')][string]$Sprache = 'de',
+    [string]$Ziel = (Join-Path $PSScriptRoot "..\docs\screenshot-$Sprache-$($Darstellung.ToLower()).png"),
     [string]$Exe = (Join-Path $PSScriptRoot '..\dist\HS-FastDelete\HS-FastDelete.exe'),
     [string]$Argumente = '',
     [int]$Wartezeit = 4
@@ -40,8 +41,8 @@ public static class Fenster {
 "@
 try {
     New-Item -ItemType Directory -Force (Split-Path $ini) | Out-Null
-    $zeilen = if ($vorher) { $vorher -split "`r?`n" | Where-Object { $_ -and $_ -notmatch '^Darstellung=' } } else { @() }
-    [IO.File]::WriteAllLines($ini, @($zeilen) + "Darstellung=$Darstellung")
+    $zeilen = if ($vorher) { $vorher -split "`r?`n" | Where-Object { $_ -and $_ -notmatch '^(Darstellung|Sprache)=' } } else { @() }
+    [IO.File]::WriteAllLines($ini, @($zeilen) + "Darstellung=$Darstellung" + "Sprache=$Sprache")
 
     $p = if ($Argumente) { Start-Process $Exe -ArgumentList $Argumente -PassThru } else { Start-Process $Exe -PassThru }
     Start-Sleep $Wartezeit; $h = [Fenster]::Haupt($p.Id)

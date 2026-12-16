@@ -11,7 +11,7 @@ namespace HubeSoft.FastDelete
         public const string Name = "HS-FastDelete";
 
         /// <summary>Kurzbeschreibung für Kopfbereich und Über-Dialog.</summary>
-        public const string Description = "Dateien und Ordner blitzschnell löschen – endgültig oder in den Papierkorb";
+        public static string Description => Texte.T("App_Beschreibung");
 
         /// <summary>Webseite des Herstellers (auch im Installer als AppPublisherURL eingetragen).</summary>
         public const string Website = "https://hubesoft.de";
@@ -19,8 +19,16 @@ namespace HubeSoft.FastDelete
         /// <summary>Programmseite auf hubesoft.de (Menü Hilfe, Über-Dialog, Befehlszeile).</summary>
         public const string ProjectPage = "https://hubesoft.de/projekte/hs-fastdelete/";
 
-        /// <summary>Programmbeschreibung (README) im öffentlichen GitHub-Repository.</summary>
-        public const string ReadmeUrl = "https://github.com/Kassi65/HS-FastDelete#readme";
+        /// <summary>Programmbeschreibung (README) im öffentlichen GitHub-Repository, in der aktiven Sprache.</summary>
+        public static string ReadmeUrl
+        {
+            get
+            {
+                const string repo = "https://github.com/Kassi65/HS-FastDelete";
+                string code = HubeSoft.Design.Sprache.Aktiv;
+                return code == "en" ? repo + "#readme" : repo + "/blob/main/README." + code + ".md";
+            }
+        }
 
         private static readonly Assembly Self = typeof(AppInfo).Assembly;
 
@@ -41,5 +49,23 @@ namespace HubeSoft.FastDelete
         /// <summary>%APPDATA%\HubeSoft\&lt;Name&gt; – Einstellungen.</summary>
         public static string DataFolder => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "HubeSoft", Name);
+
+        /// <summary>Einstellungsdatei der Oberfläche (je Zeile „Schlüssel=Wert“).</summary>
+        public static string SettingsFile => Path.Combine(DataFolder, "einstellungen.ini");
+
+        /// <summary>Im Programm gewählte Sprache – gilt auch für die Befehlszeile; sonst „wie Windows“.</summary>
+        public static string SavedLanguage()
+        {
+            try
+            {
+                if (File.Exists(SettingsFile))
+                    foreach (string line in File.ReadAllLines(SettingsFile))
+                        if (line.StartsWith("Sprache=", StringComparison.OrdinalIgnoreCase))
+                            return line.Substring("Sprache=".Length).Trim();
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return HubeSoft.Design.Sprache.System;
+        }
     }
 }

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
+using static HubeSoft.FastDelete.Texte;
+
 namespace HubeSoft.FastDelete
 {
     /// <summary>Art des Laufwerks, auf dem ein Pfad liegt.</summary>
@@ -14,7 +16,7 @@ namespace HubeSoft.FastDelete
         /// <summary>Vollständiger Pfad ohne abschließenden Backslash (außer bei Laufwerkswurzeln).</summary>
         public static string Normalize(string path)
         {
-            if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Leerer Pfad.");
+            if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException(T("Pfad_Leer"));
             string p = path.Trim().Trim('"');
             bool longPrefix = p.StartsWith(@"\\?\");
             string full = longPrefix ? p : Path.GetFullPath(p);
@@ -88,24 +90,24 @@ namespace HubeSoft.FastDelete
         {
             string full;
             try { full = StripLong(Normalize(path)); }
-            catch (Exception ex) { return "ungültiger Pfad (" + ex.Message.Trim() + ")"; }
+            catch (Exception ex) { return F("Pfad_Ungueltig", ex.Message.Trim()); }
 
-            if (IsRoot(full)) return "Ein ganzes Laufwerk bzw. eine ganze Freigabe kann nicht gelöscht werden.";
+            if (IsRoot(full)) return T("Schutz_Wurzel");
 
             string name = Path.GetFileName(full);
             if (name.Equals("$RECYCLE.BIN", StringComparison.OrdinalIgnoreCase)
                 || name.Equals("System Volume Information", StringComparison.OrdinalIgnoreCase))
-                return $"„{name}“ ist ein Systemordner von Windows.";
+                return F("Schutz_Systemordner", name);
 
             foreach (string sys in ProtectedFolders())
             {
                 if (string.IsNullOrEmpty(sys)) continue;
                 string s = sys.TrimEnd('\\');
                 if (full.Equals(s, StringComparison.OrdinalIgnoreCase))
-                    return $"„{full}“ ist ein geschützter Ordner von Windows oder des Benutzerkontos.";
+                    return F("Schutz_Konto", full);
                 // Windows- und Programmordner auch nicht teilweise
                 if (IsSystemTree(s) && full.StartsWith(s + "\\", StringComparison.OrdinalIgnoreCase))
-                    return $"„{full}“ liegt in einem geschützten Systemordner ({s}).";
+                    return F("Schutz_Baum", full, s);
             }
             return null;
         }
@@ -136,7 +138,7 @@ namespace HubeSoft.FastDelete
             if (name.IndexOfAny(new[] { '*', '?' }) < 0) return new[] { p };
             string dir = Path.GetDirectoryName(p);
             if (string.IsNullOrEmpty(dir)) dir = ".";
-            if (dir.IndexOfAny(new[] { '*', '?' }) >= 0) throw new ArgumentException("Platzhalter sind nur im letzten Teil des Pfads erlaubt: " + p);
+            if (dir.IndexOfAny(new[] { '*', '?' }) >= 0) throw new ArgumentException(F("Pfad_Platzhalter", p));
             if (!Directory.Exists(LongPath(Path.GetFullPath(dir)))) return Enumerable.Empty<string>();
             return Directory.EnumerateFileSystemEntries(Path.GetFullPath(dir), name).ToList();
         }

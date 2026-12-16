@@ -7,6 +7,8 @@ using System.Text;
 using System.Threading;
 using Microsoft.Win32;
 
+using static HubeSoft.FastDelete.Texte;
+
 namespace HubeSoft.FastDelete
 {
     /// <summary>Zwischenstand beim Verschieben in den Papierkorb.</summary>
@@ -50,44 +52,45 @@ namespace HubeSoft.FastDelete
             {
                 var item = new ItemResult(path);
                 result.Items.Add(item);
-                if (cancel.IsCancellationRequested) { item.Error = "abgebrochen"; continue; }
+                if (cancel.IsCancellationRequested) { Abort(item); continue; }
                 progress?.Report(new RecycleProgress { ItemsDone = done, ItemsTotal = paths.Count, Current = path });
                 try
                 {
                     string full = PathRules.Normalize(path);
                     if (!PathRules.CanRecycle(full))
                     {
-                        item.Error = "Auf diesem Laufwerk gibt es keinen Papierkorb.";
-                        result.Errors.Add(new DeleteError(full, item.Error));
+                        item.ErrorText = () => T("Err_KeinPapierkorbLaufwerk");
+                        result.Errors.Add(new DeleteError(full, item.ErrorText));
                     }
                     else if (!PathRules.Exists(full))
                     {
-                        item.Error = "Das Element wurde nicht gefunden.";
-                        result.Errors.Add(new DeleteError(full, item.Error));
+                        item.ErrorText = () => T("Err_NichtGefunden");
+                        result.Errors.Add(new DeleteError(full, item.ErrorText));
                     }
                     else if (TryDirect(full, degree, cancel, out string reason))
                     {
                         item.Deleted = true;
                         done++;
                     }
-                    else if (cancel.IsCancellationRequested) item.Error = "abgebrochen";
+                    else if (cancel.IsCancellationRequested) Abort(item);
                     else if (reason != null)
                     {
-                        item.Error = reason;
+                        item.ErrorText = () => reason;
                         result.Errors.Add(new DeleteError(full, reason));
                     }
                     else viaShell.Add(item);   // Windows soll es übernehmen
                 }
                 catch (Exception ex) when (!(ex is OutOfMemoryException))
                 {
-                    item.Error = ex.Message.Trim();
-                    result.Errors.Add(new DeleteError(path, item.Error));
+                    string message = ex.Message.Trim();
+                    item.ErrorText = () => message;
+                    result.Errors.Add(new DeleteError(path, message));
                 }
             }
 
             if (viaShell.Count > 0 && !cancel.IsCancellationRequested)
             {
-                progress?.Report(new RecycleProgress { ItemsDone = done, ItemsTotal = paths.Count, Current = "Windows verschiebt in den Papierkorb …" });
+                progress?.Report(new RecycleProgress { ItemsDone = done, ItemsTotal = paths.Count, Current = T("Fortschritt_Windows") });
                 ShellRecycle(viaShell, ownerWindow, cancel, result);
             }
 
@@ -97,12 +100,22 @@ namespace HubeSoft.FastDelete
             result.Files = 0;
             foreach (ItemResult i in result.Items)
             {
-                if (!i.Deleted && i.Error == null) i.Error = result.Canceled ? "abgebrochen" : "nicht in den Papierkorb verschoben";
+                if (!i.Deleted && i.ErrorText == null)
+                {
+                    if (result.Canceled) Abort(i);
+                    else i.ErrorText = () => T("Err_NichtVerschoben");
+                }
                 if (i.Deleted) result.Files++;   // beim Papierkorb zählen die Elemente, nicht deren Inhalt
             }
             result.ErrorCount = result.Errors.Count;
             result.Elapsed = watch.Elapsed;
             return result;
+        }
+
+        private static void Abort(ItemResult item)
+        {
+            item.Aborted = true;
+            item.ErrorText = () => T("Job_Abgebrochen");
         }
 
         // ------------------------------------------------------------------ direkter Weg
@@ -273,8 +286,9 @@ namespace HubeSoft.FastDelete
                 foreach (ItemResult i in items)
                     if (!i.Deleted)
                     {
-                        i.Error = failure.Message.Trim();
-                        result.Errors.Add(new DeleteError(i.Path, i.Error));
+                        string message = failure.Message.Trim();
+                        i.ErrorText = () => message;
+                        result.Errors.Add(new DeleteError(i.Path, message));
                     }
         }
 
@@ -310,9 +324,12 @@ namespace HubeSoft.FastDelete
                         kv.Value.Deleted = true;   // Windows hat es (ggf. nach Rückfrage) entfernt
                     else
                     {
-                        kv.Value.Error = cancel.IsCancellationRequested || op.GetAnyOperationsAborted()
-                            ? "abgebrochen" : "nicht in den Papierkorb verschoben";
-                        if (kv.Value.Error != "abgebrochen") result.Errors.Add(new DeleteError(kv.Key, kv.Value.Error));
+                        if (cancel.IsCancellationRequested || op.GetAnyOperationsAborted()) Abort(kv.Value);
+                        else
+                        {
+                            kv.Value.ErrorText = () => T("Err_NichtVerschoben");
+                            result.Errors.Add(new DeleteError(kv.Key, kv.Value.ErrorText));
+                        }
                     }
                 }
             }

@@ -2,6 +2,8 @@
 using System.IO;
 using System.Linq;
 using System.Text;
+using HubeSoft.Design;
+using static HubeSoft.FastDelete.Texte;
 
 namespace HubeSoft.FastDelete
 {
@@ -40,22 +42,22 @@ namespace HubeSoft.FastDelete
         public static string Text(RunResult r, string origin, string jobPath)
         {
             var sb = new StringBuilder();
-            string title = $"{AppInfo.Name} {AppInfo.Version} – Protokoll";
+            string title = F("Log_Titel", AppInfo.Name, AppInfo.Version);
             sb.Append(title).Append("\r\n").Append(new string('=', title.Length)).Append("\r\n");
-            Line(sb, "Vorgabe", jobPath ?? "(keine)");
-            Line(sb, "Aufruf", origin);
-            Line(sb, "Löschart", r.Mode == DeleteMode.Endgueltig ? "endgültig löschen" : "in den Papierkorb");
+            Line(sb, T("Log_Vorgabe"), jobPath ?? T("Log_Keine"));
+            Line(sb, T("Log_Aufruf"), origin);
+            Line(sb, T("Log_Loeschart"), T(r.Mode == DeleteMode.Endgueltig ? "Modus_Endgueltig" : "Modus_Papierkorb"));
             if (r.AnyPermanent || r.Mode == DeleteMode.Endgueltig)
-                Line(sb, "Schreibschutz", r.DeleteReadOnly ? "aufheben und Dateien löschen" : "schreibgeschützte Dateien nicht löschen");
-            Line(sb, "Gestartet", r.Start.ToString("dd.MM.yyyy HH:mm:ss", Format.De));
-            Line(sb, "Beendet", r.End.ToString("dd.MM.yyyy HH:mm:ss", Format.De));
-            Line(sb, "Dauer", Format.Duration(r.Elapsed));
-            if (r.Threads > 0) Line(sb, "Threads", r.Threads.ToString());
+                Line(sb, T("Log_Schreibschutz"), T(r.DeleteReadOnly ? "Log_SchutzAufheben" : "Log_SchutzBleibt"));
+            Line(sb, T("Log_Gestartet"), r.Start.ToString("G", Sprache.Kultur));
+            Line(sb, T("Log_Beendet"), r.End.ToString("G", Sprache.Kultur));
+            Line(sb, T("Log_Dauer"), Format.Duration(r.Elapsed));
+            if (r.Threads > 0) Line(sb, T("Log_Threads"), r.Threads.ToString());
             if (r.Passes > 1)
-                Line(sb, "Durchläufe", $"{r.Passes} (Erstlauf mit {Format.N(r.FirstPassErrors)} Fehlern, danach Wiederholungen)");
+                Line(sb, T("Log_Durchlaeufe"), F("Log_DurchlaeufeWert", r.Passes, Format.N(r.FirstPassErrors)));
             sb.Append("\r\n");
 
-            sb.Append("Einträge:\r\n");
+            sb.Append(T("Log_Eintraege")).Append("\r\n");
             int w = r.Entries.Count == 0 ? 0 : r.Entries.Max(e => StatusText(e.Status).Length);
             foreach (EntryResult e in r.Entries)
             {
@@ -66,32 +68,32 @@ namespace HubeSoft.FastDelete
                     foreach (string p in e.Paths) sb.Append(new string(' ', w + 5)).Append("· ").Append(p).Append("\r\n");
             }
             sb.Append("\r\n");
-            sb.Append("Ergebnis: ").Append(r.Summary()).Append("\r\n");
+            sb.Append(F("Log_Ergebnis", r.Summary())).Append("\r\n");
 
             if (r.Errors.Count > 0)
             {
-                sb.Append("\r\n").Append($"Fehler ({Format.N(r.ErrorCount)}");
-                if (r.ErrorCount > r.Errors.Count) sb.Append($", die ersten {Format.N(r.Errors.Count)}");
-                sb.Append("):\r\n");
+                sb.Append("\r\n").Append(r.ErrorCount > r.Errors.Count
+                    ? F("Log_FehlerGekuerzt", Format.N(r.ErrorCount), Format.N(r.Errors.Count))
+                    : F("Log_Fehler", Format.N(r.ErrorCount))).Append("\r\n");
                 foreach (DeleteError e in r.Errors)
                     sb.Append("  ").Append(e.Path).Append("\r\n    ").Append(e.Message.Trim()).Append("\r\n");
             }
 
             if (r.ReadOnlyCount > 0)
             {
-                sb.Append("\r\n").Append($"Schreibgeschützte Dateien ({Format.N(r.ReadOnlyCount)}");
-                if (r.ReadOnlyCount > r.ReadOnlyFiles.Count) sb.Append($", die ersten {Format.N(r.ReadOnlyFiles.Count)}");
-                sb.Append("):\r\n");
+                sb.Append("\r\n").Append(r.ReadOnlyCount > r.ReadOnlyFiles.Count
+                    ? F("Log_GeschuetzteGekuerzt", Format.N(r.ReadOnlyCount), Format.N(r.ReadOnlyFiles.Count))
+                    : F("Log_Geschuetzte", Format.N(r.ReadOnlyCount))).Append("\r\n");
                 var kept = r.ReadOnlyFiles.Where(f => !f.Deleted).Select(f => f.Path).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 var deleted = r.ReadOnlyFiles.Where(f => f.Deleted).Select(f => f.Path).OrderBy(p => p, StringComparer.OrdinalIgnoreCase).ToList();
                 if (kept.Count > 0)
                 {
-                    sb.Append("  nicht gelöscht (mitlöschen: Extras > Schreibgeschützte Dateien löschen bzw. /readonly):\r\n");
+                    sb.Append("  ").Append(T("Log_Behalten")).Append("\r\n");
                     foreach (string p in kept) sb.Append("    ").Append(p).Append("\r\n");
                 }
                 if (deleted.Count > 0)
                 {
-                    sb.Append("  Schreibschutz aufgehoben und gelöscht:\r\n");
+                    sb.Append("  ").Append(T("Log_Geloescht")).Append("\r\n");
                     foreach (string p in deleted) sb.Append("    ").Append(p).Append("\r\n");
                 }
             }
@@ -102,16 +104,16 @@ namespace HubeSoft.FastDelete
         {
             switch (s)
             {
-                case EntryStatus.Erledigt: return "erledigt";
-                case EntryStatus.Uebersprungen: return "übersprungen";
-                case EntryStatus.Abgebrochen: return "abgebrochen";
-                case EntryStatus.Teilweise: return "teilweise";
-                default: return "Fehler";
+                case EntryStatus.Erledigt: return T("Stat_Erledigt");
+                case EntryStatus.Uebersprungen: return T("Stat_Uebersprungen");
+                case EntryStatus.Abgebrochen: return T("Stat_Abgebrochen");
+                case EntryStatus.Teilweise: return T("Stat_Teilweise");
+                default: return T("Stat_Fehler");
             }
         }
 
         private static void Line(StringBuilder sb, string label, string value) =>
-            sb.Append((label + ":").PadRight(15)).Append(value).Append("\r\n");
+            sb.Append((label + ":").PadRight(16)).Append(value).Append("\r\n");
 
         /// <summary>Neuestes Protokoll (oder null).</summary>
         public static string Latest(string folder = null)

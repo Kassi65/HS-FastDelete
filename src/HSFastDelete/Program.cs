@@ -2,34 +2,28 @@
 using System.Collections.Concurrent;
 using System.Linq;
 using System.Windows.Forms;
+using HubeSoft.Design;
+using static HubeSoft.FastDelete.Texte;
 
 namespace HubeSoft.FastDelete
 {
     internal static class Program
     {
-        public const string HelpText =
-            "Aufruf:  HS-FastDelete.exe [Pfad ...]\n" +
-            "         HS-FastDelete.exe Vorgabe.fdel [/auto]\n\n" +
-            "ohne Parameter\töffnet die zuletzt verwendete Vorgabe (falls vorhanden).\n" +
-            "Pfad ...\t\töffnet das Fenster mit diesen Dateien und Ordnern;\n" +
-            "\t\tgelöscht wird erst nach Klick auf „Löschen“.\n" +
-            "Vorgabe.fdel\töffnet eine gespeicherte Vorgabe.\n" +
-            "Vorgabe.fdel /auto\tführt die Vorgabe sofort ohne Rückfrage aus und schließt\n" +
-            "\t\tdas Fenster danach – z. B. für die Windows-Aufgabenplanung.\n\n" +
-            "Exitcodes: 0 = fehlerfrei, 1 = mit Fehlern, 2 = abgebrochen, 3 = Vorgabe ungültig.\n\n" +
-            "Ohne Fenster (für Skripte) gibt es die Befehlszeile:\n" +
-            "HS-fDel.exe <Pfad> [/permanent] [/yes] … (Hilfe: HS-fDel.exe /?)";
+        /// <summary>Hilfe zur Befehlszeile der Oberfläche in der aktiven Sprache.</summary>
+        public static string HelpText => T("Hilfe_Text");
 
         [STAThread]
         private static int Main(string[] args)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            // gespeicherte bzw. Windows-Sprache; /lang:de|en|es|fr hat Vorrang
+            args = Sprache.Start(args, Settings.LoadLanguage());
 
             bool fromExplorer = args.Any(a => IsSwitch(a, "explorer"));
             if (args.Any(a => a == "?" || IsSwitch(a, "?") || IsSwitch(a, "h")))
             {
-                MessageBox.Show(HelpText, AppInfo.Name + " – Hilfe", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(HelpText, F("Hilfe_Titel", AppInfo.Name), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return 0;
             }
             bool auto = args.Any(a => IsSwitch(a, "auto"));
@@ -46,14 +40,14 @@ namespace HubeSoft.FastDelete
                     if (job == null)
                     {
                         if (!auto)
-                            MessageBox.Show($"Die Vorgabe „{jobArg}“ wurde nicht gefunden.", AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            MessageBox.Show(F("Vorgabe_NichtGefunden", jobArg), AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return 3;
                     }
                     paths = paths.Where(p => !ReferenceEquals(p, jobArg)).ToArray();
                 }
                 else if (auto)
                 {
-                    MessageBox.Show("/auto braucht eine Vorgabe (*.fdel).\n\n" + HelpText, AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(T("Auto_BrauchtVorgabe") + "\n\n" + HelpText, AppInfo.Name, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return 3;
                 }
                 else if (paths.Length == 0)

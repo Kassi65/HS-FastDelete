@@ -1,0 +1,334 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="App_Beschreibung" xml:space="preserve"><value>Elimine archivos y carpetas a toda velocidad, de forma definitiva o a la papelera</value></data>
+  <data name="Menuezeile" xml:space="preserve"><value>Barra de menús</value></data>
+  <data name="Menu_Datei" xml:space="preserve"><value>&amp;Archivo</value></data>
+  <data name="Menu_Darstellung" xml:space="preserve"><value>Apa&amp;riencia</value></data>
+  <data name="Menu_Sprache" xml:space="preserve"><value>&amp;Idioma</value></data>
+  <data name="Menu_Extras" xml:space="preserve"><value>&amp;Herramientas</value></data>
+  <data name="Menu_Hilfe" xml:space="preserve"><value>A&amp;yuda</value></data>
+  <data name="Menu_Neu" xml:space="preserve"><value>&amp;Nuevo</value></data>
+  <data name="Menu_Oeffnen" xml:space="preserve"><value>&amp;Abrir lista guardada …</value></data>
+  <data name="Menu_Speichern" xml:space="preserve"><value>&amp;Guardar lista</value></data>
+  <data name="Menu_SpeichernUnter" xml:space="preserve"><value>Guardar lista &amp;como …</value></data>
+  <data name="Menu_Dateien" xml:space="preserve"><value>Añadir a&amp;rchivos …</value></data>
+  <data name="Menu_Ordner" xml:space="preserve"><value>Añadir car&amp;petas …</value></data>
+  <data name="Menu_Leeren" xml:space="preserve"><value>&amp;Vaciar lista</value></data>
+  <data name="Menu_Protokollordner" xml:space="preserve"><value>Abrir carpeta &amp;de registros</value></data>
+  <data name="Menu_Beenden" xml:space="preserve"><value>&amp;Salir</value></data>
+  <data name="Menu_Nachfragen" xml:space="preserve"><value>Pedir &amp;confirmación antes de eliminar definitivamente</value></data>
+  <data name="Menu_Schreibschutz" xml:space="preserve"><value>Eliminar archivos de &amp;solo lectura (quitar la protección)</value></data>
+  <data name="Menu_Explorer" xml:space="preserve"><value>Añadir al menú contextual del &amp;Explorador</value></data>
+  <data name="Menu_Aufgabe" xml:space="preserve"><value>Copiar comando para el Programador de &amp;tareas</value></data>
+  <data name="Menu_Befehlszeile" xml:space="preserve"><value>&amp;Línea de comandos y automatización …</value></data>
+  <data name="Menu_Webseite" xml:space="preserve"><value>&amp;Página del programa en hubesoft.de</value></data>
+  <data name="Menu_Readme" xml:space="preserve"><value>Descripción en &amp;GitHub (README)</value></data>
+  <data name="Menu_Ueber" xml:space="preserve"><value>A&amp;cerca de {0} …</value></data>
+  <data name="Karte_Elemente" xml:space="preserve"><value>Elementos a eliminar</value></data>
+  <data name="Knopf_Dateien" xml:space="preserve"><value>Añadir archiv&amp;os …</value></data>
+  <data name="Knopf_Ordner" xml:space="preserve"><value>Añadir &amp;carpetas …</value></data>
+  <data name="Knopf_Entfernen" xml:space="preserve"><value>&amp;Quitar seleccionados</value></data>
+  <data name="Spalte_Pfad" xml:space="preserve"><value>Ruta</value></data>
+  <data name="Spalte_Art" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Spalte_Ergebnis" xml:space="preserve"><value>Resultado</value></data>
+  <data name="Liste_Info" xml:space="preserve"><value>Archivos y carpetas que se van a eliminar, con el resultado. Supr quita de la lista las entradas seleccionadas.</value></data>
+  <data name="Ablage_Haupt" xml:space="preserve"><value>Arrastre aquí archivos y carpetas</value></data>
+  <data name="Ablage_Unter" xml:space="preserve"><value>o haga clic aquí para seleccionar carpetas</value></data>
+  <data name="Ablage_Name" xml:space="preserve"><value>Añadir carpetas, o arrastrar aquí archivos y carpetas</value></data>
+  <data name="Feld_Loeschart" xml:space="preserve"><value>Modo:</value></data>
+  <data name="Wahl_Papierkorb" xml:space="preserve"><value>A la &amp;papelera</value></data>
+  <data name="Wahl_Endgueltig" xml:space="preserve"><value>Eliminar &amp;definitivamente</value></data>
+  <data name="Feld_Gleichzeitig" xml:space="preserve"><value>Si&amp;multáneos:</value></data>
+  <data name="Name_Gleichzeitig" xml:space="preserve"><value>Simultáneos</value></data>
+  <data name="Wahl_Automatisch" xml:space="preserve"><value>automático</value></data>
+  <data name="Hinweis_Threads" xml:space="preserve"><value>Hilos al eliminar definitivamente; automático se adapta a la unidad</value></data>
+  <data name="Feld_Wiederholen" xml:space="preserve"><value>R&amp;epetir:</value></data>
+  <data name="Name_Wiederholen" xml:space="preserve"><value>Repetir</value></data>
+  <data name="Hinweis_Wiederholen" xml:space="preserve"><value>pasadas adicionales tras errores, hasta que no quede ninguno (0 = ninguna, máx. 100)</value></data>
+  <data name="Feld_Danach" xml:space="preserve"><value>Después:</value></data>
+  <data name="Option_Schliessen" xml:space="preserve"><value>Cerrar la &amp;ventana si no hay errores</value></data>
+  <data name="Info_Endgueltig" xml:space="preserve"><value>Sin papelera: no se puede deshacer. En unidades de red es la única opción.</value></data>
+  <data name="Info_Schliessen" xml:space="preserve"><value>Cierra la ventana si todo se ha eliminado sin errores</value></data>
+  <data name="Knopf_Protokoll" xml:space="preserve"><value>Ver regi&amp;stro</value></data>
+  <data name="Info_Protokoll" xml:space="preserve"><value>Abre el registro de la última eliminación</value></data>
+  <data name="Knopf_Loeschen" xml:space="preserve"><value>E&amp;liminar</value></data>
+  <data name="Knopf_Abbrechen" xml:space="preserve"><value>Ca&amp;ncelar</value></data>
+  <data name="Name_AktuellerOrdner" xml:space="preserve"><value>Carpeta actual</value></data>
+  <data name="Name_Fortschritt" xml:space="preserve"><value>Progreso</value></data>
+  <data name="Status_Bereit" xml:space="preserve"><value>Listo.</value></data>
+  <data name="Titel_Vorgabe" xml:space="preserve"><value>Lista guardada: {0}</value></data>
+  <data name="Titel_VorgabeGeaendert" xml:space="preserve"><value>Lista guardada: {0} (modificada)</value></data>
+  <data name="Vorgabe_NichtOeffnen" xml:space="preserve"><value>No se puede abrir la lista guardada:
+{0}
+
+{1}</value></data>
+  <data name="Status_VorgabeGeoeffnet" xml:space="preserve"><value>Lista «{0}» abierta.</value></data>
+  <data name="Status_VorgabeGespeichert" xml:space="preserve"><value>Lista «{0}» guardada.</value></data>
+  <data name="Dialog_VorgabeOeffnen" xml:space="preserve"><value>Abrir lista guardada</value></data>
+  <data name="Dialog_VorgabeSpeichern" xml:space="preserve"><value>Guardar lista</value></data>
+  <data name="Datei_Vorschlag" xml:space="preserve"><value>Limpieza.fdel</value></data>
+  <data name="Liste_LeerSpeichern" xml:space="preserve"><value>La lista está vacía: no hay nada que guardar.</value></data>
+  <data name="Vorgabe_NichtSpeichern" xml:space="preserve"><value>No se puede guardar la lista:
+{0}</value></data>
+  <data name="Frage_Aenderungen" xml:space="preserve"><value>La lista «{0}» se ha modificado. ¿Guardar los cambios?</value></data>
+  <data name="Aufgabe_Text" xml:space="preserve"><value>El comando está en el portapapeles:
+
+{0}
+
+En el Programador de tareas de Windows («Crear tarea básica» › acción «Iniciar un programa»), escriba como programa la parte entre las primeras comillas y como argumentos el resto.
+
+Con ventana en lugar de sin ella: HS-FastDelete.exe "&lt;lista&gt;" /auto</value></data>
+  <data name="Aufgabe_Titel" xml:space="preserve"><value>{0} – Programador de tareas</value></data>
+  <data name="Dialog_Dateien" xml:space="preserve"><value>Seleccionar archivos para eliminar</value></data>
+  <data name="Dialog_Ordner" xml:space="preserve"><value>Seleccionar carpetas para eliminar (con su contenido)</value></data>
+  <data name="Art_Muster" xml:space="preserve"><value>Patrón</value></data>
+  <data name="Art_NichtVorhanden" xml:space="preserve"><value>no existe</value></data>
+  <data name="Art_Ordner" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Art_Datei" xml:space="preserve"><value>Archivo</value></data>
+  <data name="Art_Verknuepfung" xml:space="preserve"><value>Vínculo</value></data>
+  <data name="Art_VerknuepfterOrdner" xml:space="preserve"><value>Carpeta vinculada</value></data>
+  <data name="Laufwerk_Netz" xml:space="preserve"><value>{0} · unidad de red</value></data>
+  <data name="Laufwerk_Wechsel" xml:space="preserve"><value>{0} · unidad extraíble</value></data>
+  <data name="Meldung_Geschuetzt" xml:space="preserve"><value>Por seguridad, estos elementos no se eliminarán:</value></data>
+  <data name="Status_NichtGefunden" xml:space="preserve"><value>No encontrado: {0}</value></data>
+  <data name="Status_MehrereNichtGefunden" xml:space="preserve"><value>No se han encontrado {0} elementos.</value></data>
+  <data name="Ein_Eintrag" xml:space="preserve"><value>1 entrada</value></data>
+  <data name="Anzahl_Eintraege" xml:space="preserve"><value>{0:N0} entradas</value></data>
+  <data name="Hinweis_Wiederherstellbar" xml:space="preserve"><value>se puede restaurar desde la papelera</value></data>
+  <data name="Hinweis_Unwiderruflich" xml:space="preserve"><value>no se puede deshacer</value></data>
+  <data name="Hinweis_OhneRueckfrage" xml:space="preserve"><value>no se puede deshacer; sin confirmación (Herramientas)</value></data>
+  <data name="Hinweis_EinNurEndgueltig" xml:space="preserve"><value>1 elemento está en una unidad de red o extraíble: solo definitivo</value></data>
+  <data name="Hinweis_NurEndgueltig" xml:space="preserve"><value>{0} elementos están en una unidad de red o extraíble: solo definitivo</value></data>
+  <data name="Hinweis_KeinPapierkorb" xml:space="preserve"><value>Las unidades de red y extraíbles no tienen papelera</value></data>
+  <data name="Status_Nachfragen" xml:space="preserve"><value>Se volverá a pedir confirmación antes de eliminar definitivamente.</value></data>
+  <data name="Status_OhneRueckfrage" xml:space="preserve"><value>Ahora la eliminación definitiva empieza sin confirmación.</value></data>
+  <data name="Status_SchreibschutzAn" xml:space="preserve"><value>Los archivos de solo lectura también se eliminan al borrar definitivamente (se quita la protección).</value></data>
+  <data name="Status_SchreibschutzAus" xml:space="preserve"><value>Los archivos de solo lectura se conservan al borrar definitivamente y figuran en el registro.</value></data>
+  <data name="Cli_Titel" xml:space="preserve"><value>{0}.exe: línea de comandos y automatización</value></data>
+  <data name="Cli_ImFenster" xml:space="preserve"><value>Ejecutar con ventana y cerrarla después:
+  HS-FastDelete.exe &lt;lista.fdel&gt; /auto</value></data>
+  <data name="Status_Abbruch" xml:space="preserve"><value>Cancelando …</value></data>
+  <data name="Status_Wartet" xml:space="preserve"><value>en espera</value></data>
+  <data name="Status_Laeuft" xml:space="preserve"><value>Eliminando …</value></data>
+  <data name="Status_WirdGeloescht" xml:space="preserve"><value>eliminando …</value></data>
+  <data name="Aufruf_Automatisch" xml:space="preserve"><value>automático (lista)</value></data>
+  <data name="Aufruf_Explorer" xml:space="preserve"><value>menú contextual del Explorador</value></data>
+  <data name="Aufruf_Fenster" xml:space="preserve"><value>Ventana</value></data>
+  <data name="Aufruf_Befehlszeile" xml:space="preserve"><value>Línea de comandos</value></data>
+  <data name="Fehler_Zeile" xml:space="preserve"><value>Error: {0}</value></data>
+  <data name="Fehler_Weitere" xml:space="preserve"><value>Error: {0} (y {1} más: véase el registro)</value></data>
+  <data name="Status_ProtokollFehlt" xml:space="preserve"><value>No se ha podido escribir el registro.</value></data>
+  <data name="Durchlauf" xml:space="preserve"><value>Pasada {0}: </value></data>
+  <data name="Fortschritt_Papierkorb" xml:space="preserve"><value>Papelera: {0} de {1} elementos</value></data>
+  <data name="Fortschritt_Geloescht" xml:space="preserve"><value>{0} archivos y {1} carpetas eliminados ({2})</value></data>
+  <data name="Fortschritt_Fehler" xml:space="preserve"><value>, {0} errores</value></data>
+  <data name="Frage_EinOhnePapierkorb" xml:space="preserve"><value>Este elemento está en una unidad de red o extraíble. Allí no hay papelera.</value></data>
+  <data name="Frage_MehrereOhnePapierkorb" xml:space="preserve"><value>{0} elementos están en una unidad de red o extraíble. Allí no hay papelera.</value></data>
+  <data name="Frage_EinEndgueltig" xml:space="preserve"><value>¿Eliminar definitivamente?</value></data>
+  <data name="Frage_MehrereEndgueltig" xml:space="preserve"><value>¿Eliminar definitivamente estos {0} elementos?</value></data>
+  <data name="Frage_Weitere" xml:space="preserve"><value>… y {0} más</value></data>
+  <data name="Frage_Unwiderruflich" xml:space="preserve"><value>Esta acción no se puede deshacer.</value></data>
+  <data name="Frage_Abschaltbar" xml:space="preserve"><value>(Esta confirmación se puede desactivar en Herramientas.)</value></data>
+  <data name="Frage_Titel" xml:space="preserve"><value>{0}: eliminar definitivamente</value></data>
+  <data name="Status_KeinProtokoll" xml:space="preserve"><value>Todavía no hay ningún registro.</value></data>
+  <data name="Protokoll_NichtOeffnen" xml:space="preserve"><value>No se puede abrir el registro:
+{0}
+
+{1}</value></data>
+  <data name="Status_KontextEntfernt" xml:space="preserve"><value>Se ha quitado la entrada del menú contextual del Explorador.</value></data>
+  <data name="Status_KontextEingetragen" xml:space="preserve"><value>«{0}» ya está en el menú contextual del Explorador (Windows 11: en «Mostrar más opciones»).</value></data>
+  <data name="Kontext_Fehler" xml:space="preserve"><value>No se ha podido cambiar la entrada del menú contextual:
+{0}</value></data>
+  <data name="Ueber_Text" xml:space="preserve"><value>{0}  versión {1} (64 bits)
+{2}
+
+{3}
+Texto de la licencia: véase LICENSE.txt.
+
+Página del programa: {4}
+Descripción: {5}
+
+¿Abrir ahora la página del programa en el navegador?</value></data>
+  <data name="Ueber_Titel" xml:space="preserve"><value>Acerca de {0}</value></data>
+  <data name="Fehler_Browser" xml:space="preserve"><value>No se puede abrir el navegador:
+{0}
+
+Dirección: {1}</value></data>
+  <data name="Hilfe_Titel" xml:space="preserve"><value>{0}: ayuda</value></data>
+  <data name="Hilfe_Text" xml:space="preserve"><value>Uso:     HS-FastDelete.exe [ruta ...]
+         HS-FastDelete.exe lista.fdel [/auto]
+
+sin parámetros	abre la última lista usada (si existe).
+ruta ...		abre la ventana con estos archivos y carpetas;
+		no se elimina nada hasta pulsar «Eliminar».
+lista.fdel		abre una lista guardada.
+lista.fdel /auto	ejecuta la lista enseguida sin confirmación y cierra
+		la ventana después, p. ej. para el Programador de tareas.
+/lang:de|en|es|fr	idioma para este inicio.
+
+Códigos de salida: 0 = sin errores, 1 = con errores, 2 = cancelado, 3 = lista no válida.
+
+Sin ventana (para scripts) está la línea de comandos:
+HS-fDel.exe &lt;ruta&gt; [/permanent] [/yes] … (ayuda: HS-fDel.exe /?)</value></data>
+  <data name="Vorgabe_NichtGefunden" xml:space="preserve"><value>No se ha encontrado la lista «{0}».</value></data>
+  <data name="Auto_BrauchtVorgabe" xml:space="preserve"><value>/auto necesita una lista guardada (*.fdel).</value></data>
+  <data name="Menue_Kontext" xml:space="preserve"><value>Eliminar con HS-FastDelete</value></data>
+  <data name="Einheiten" xml:space="preserve"><value>bytes|KB|MB|GB|TB</value></data>
+  <data name="Rate_Elemente" xml:space="preserve"><value>{0} elementos/s</value></data>
+  <data name="Sum_EinElement" xml:space="preserve"><value>{0} elemento movido a la papelera</value></data>
+  <data name="Sum_Elemente" xml:space="preserve"><value>{0} elementos movidos a la papelera</value></data>
+  <data name="Sum_Endgueltig" xml:space="preserve"><value>{0} {1} y {2} {3} eliminados definitivamente ({4})</value></data>
+  <data name="Wort_Datei" xml:space="preserve"><value>archivo</value></data>
+  <data name="Wort_Dateien" xml:space="preserve"><value>archivos</value></data>
+  <data name="Wort_EinOrdner" xml:space="preserve"><value>carpeta</value></data>
+  <data name="Wort_Ordner" xml:space="preserve"><value>carpetas</value></data>
+  <data name="Sum_EineGeschuetzte" xml:space="preserve"><value>{0} archivo de solo lectura no eliminado</value></data>
+  <data name="Sum_Geschuetzte" xml:space="preserve"><value>{0} archivos de solo lectura no eliminados</value></data>
+  <data name="Sum_EinFehlend" xml:space="preserve"><value>{0} entrada no existe</value></data>
+  <data name="Sum_Fehlend" xml:space="preserve"><value>{0} entradas no existen</value></data>
+  <data name="Sum_EinFehler" xml:space="preserve"><value>{0} error</value></data>
+  <data name="Sum_Fehler" xml:space="preserve"><value>{0} errores</value></data>
+  <data name="Sum_Nichts" xml:space="preserve"><value>No se ha eliminado nada</value></data>
+  <data name="Sum_In" xml:space="preserve"><value>{0} en {1}.</value></data>
+  <data name="Sum_InDurchlaeufen" xml:space="preserve"><value>{0} en {1} ({2} pasadas).</value></data>
+  <data name="Sum_Abgebrochen" xml:space="preserve"><value>Cancelado. {0}</value></data>
+  <data name="Log_Titel" xml:space="preserve"><value>{0} {1}: registro</value></data>
+  <data name="Log_Vorgabe" xml:space="preserve"><value>Lista</value></data>
+  <data name="Log_Keine" xml:space="preserve"><value>(ninguna)</value></data>
+  <data name="Log_Aufruf" xml:space="preserve"><value>Origen</value></data>
+  <data name="Log_Loeschart" xml:space="preserve"><value>Modo</value></data>
+  <data name="Modus_Endgueltig" xml:space="preserve"><value>eliminar definitivamente</value></data>
+  <data name="Modus_Papierkorb" xml:space="preserve"><value>a la papelera</value></data>
+  <data name="Log_Schreibschutz" xml:space="preserve"><value>Solo lectura</value></data>
+  <data name="Log_SchutzAufheben" xml:space="preserve"><value>quitar la protección y eliminar</value></data>
+  <data name="Log_SchutzBleibt" xml:space="preserve"><value>no eliminar archivos de solo lectura</value></data>
+  <data name="Log_Gestartet" xml:space="preserve"><value>Inicio</value></data>
+  <data name="Log_Beendet" xml:space="preserve"><value>Final</value></data>
+  <data name="Log_Dauer" xml:space="preserve"><value>Duración</value></data>
+  <data name="Log_Threads" xml:space="preserve"><value>Hilos</value></data>
+  <data name="Log_Durchlaeufe" xml:space="preserve"><value>Pasadas</value></data>
+  <data name="Log_DurchlaeufeWert" xml:space="preserve"><value>{0} (primera pasada con {1} errores, después repeticiones)</value></data>
+  <data name="Log_Eintraege" xml:space="preserve"><value>Entradas:</value></data>
+  <data name="Log_Ergebnis" xml:space="preserve"><value>Resultado: {0}</value></data>
+  <data name="Log_Fehler" xml:space="preserve"><value>Errores ({0}):</value></data>
+  <data name="Log_FehlerGekuerzt" xml:space="preserve"><value>Errores ({0}, los primeros {1}):</value></data>
+  <data name="Log_Geschuetzte" xml:space="preserve"><value>Archivos de solo lectura ({0}):</value></data>
+  <data name="Log_GeschuetzteGekuerzt" xml:space="preserve"><value>Archivos de solo lectura ({0}, los primeros {1}):</value></data>
+  <data name="Log_Behalten" xml:space="preserve"><value>no eliminados (para eliminarlos: Herramientas &gt; Eliminar archivos de solo lectura, o /readonly):</value></data>
+  <data name="Log_Geloescht" xml:space="preserve"><value>Protección quitada y eliminados:</value></data>
+  <data name="Stat_Erledigt" xml:space="preserve"><value>hecho</value></data>
+  <data name="Stat_Uebersprungen" xml:space="preserve"><value>omitido</value></data>
+  <data name="Stat_Abgebrochen" xml:space="preserve"><value>cancelado</value></data>
+  <data name="Stat_Teilweise" xml:space="preserve"><value>parcial</value></data>
+  <data name="Stat_Fehler" xml:space="preserve"><value>error</value></data>
+  <data name="Job_NichtMehr" xml:space="preserve"><value>ya no existe</value></data>
+  <data name="Job_ImDurchlauf" xml:space="preserve"><value>{0} (en la pasada {1})</value></data>
+  <data name="Job_NichtVorhanden" xml:space="preserve"><value>no existe</value></data>
+  <data name="Job_Geschuetzt" xml:space="preserve"><value>protegido: {0}</value></data>
+  <data name="Job_KeinPapierkorb" xml:space="preserve"><value>no hay papelera en unidades de red o extraíbles: elija eliminación definitiva</value></data>
+  <data name="Job_Nichts" xml:space="preserve"><value>no se ha eliminado nada</value></data>
+  <data name="Job_Abgebrochen" xml:space="preserve"><value>cancelado</value></data>
+  <data name="Job_NichtBearbeitet" xml:space="preserve"><value>sin procesar</value></data>
+  <data name="Job_Papierkorb" xml:space="preserve"><value>a la papelera</value></data>
+  <data name="Job_Endgueltig" xml:space="preserve"><value>eliminado definitivamente</value></data>
+  <data name="Job_Gemischt" xml:space="preserve"><value>eliminado (en parte a la papelera)</value></data>
+  <data name="Job_Elemente" xml:space="preserve"><value>{0} elementos {1}</value></data>
+  <data name="Err_Unvollstaendig" xml:space="preserve"><value>no eliminado por completo</value></data>
+  <data name="Err_KeinPapierkorbLaufwerk" xml:space="preserve"><value>Esta unidad no tiene papelera.</value></data>
+  <data name="Err_NichtGefunden" xml:space="preserve"><value>No se ha encontrado el elemento.</value></data>
+  <data name="Err_NichtVerschoben" xml:space="preserve"><value>no se ha movido a la papelera</value></data>
+  <data name="Fortschritt_Windows" xml:space="preserve"><value>Windows está moviendo a la papelera …</value></data>
+  <data name="Err_Status" xml:space="preserve"><value>Error 0x{0}</value></data>
+  <data name="Pfad_Leer" xml:space="preserve"><value>Ruta vacía.</value></data>
+  <data name="Pfad_Ungueltig" xml:space="preserve"><value>ruta no válida ({0})</value></data>
+  <data name="Pfad_Platzhalter" xml:space="preserve"><value>Los comodines solo se permiten en la última parte de la ruta: {0}</value></data>
+  <data name="Schutz_Wurzel" xml:space="preserve"><value>No se puede eliminar una unidad o un recurso compartido completo.</value></data>
+  <data name="Schutz_Systemordner" xml:space="preserve"><value>«{0}» es una carpeta del sistema de Windows.</value></data>
+  <data name="Schutz_Konto" xml:space="preserve"><value>«{0}» es una carpeta protegida de Windows o de la cuenta de usuario.</value></data>
+  <data name="Schutz_Baum" xml:space="preserve"><value>«{0}» está dentro de una carpeta protegida del sistema ({1}).</value></data>
+  <data name="Kontext_ProgrammFehlt" xml:space="preserve"><value>No se ha encontrado el programa.</value></data>
+  <data name="Kontext_AlleBenutzer" xml:space="preserve"><value>La entrada se creó al instalar para todos los usuarios. Solo se puede quitar reinstalando (sin «menú contextual») o desinstalando.</value></data>
+  <data name="Vorgabe_Filter" xml:space="preserve"><value>Listas de HS-FastDelete (*.fdel)|*.fdel|Todos los archivos (*.*)|*.*</value></data>
+  <data name="Vorgabe_Kopf1" xml:space="preserve"><value>Lista de HS-FastDelete: una ruta por línea (comodines * y ? en la última parte)</value></data>
+  <data name="Vorgabe_Kopf2" xml:space="preserve"><value>Ejecutar: HS-fDel.exe "{0}" /yes   o   HS-FastDelete.exe "{0}" /auto</value></data>
+  <data name="Cli_Unbekannt" xml:space="preserve"><value>Modificador desconocido «{0}».</value></data>
+  <data name="Cli_Parallel" xml:space="preserve"><value>/parallel espera un número de 1 a 64, p. ej. /parallel:8.</value></data>
+  <data name="Cli_Retry" xml:space="preserve"><value>/retry espera un número de 0 a {0}, p. ej. /retry:3.</value></data>
+  <data name="Cli_Save" xml:space="preserve"><value>/save espera un nombre de archivo, p. ej. /save:D:\Limpieza.fdel.</value></data>
+  <data name="Cli_Batch" xml:space="preserve"><value>/batch espera un número de 16 a 1000000.</value></data>
+  <data name="Cli_Method" xml:space="preserve"><value>/method: NtRelativ, NtBeimSchliessen o Win32Pfad.</value></data>
+  <data name="Cli_Kontext" xml:space="preserve"><value>/contextmenu espera :on u :off.</value></data>
+  <data name="Cli_PfadAngeben" xml:space="preserve"><value>Indique al menos una ruta.</value></data>
+  <data name="Con_KeinePfade" xml:space="preserve"><value>La lista no contiene rutas.</value></data>
+  <data name="Con_PlatzhalterLeer" xml:space="preserve"><value>Los comodines no coinciden con nada.</value></data>
+  <data name="Con_NichtGefunden" xml:space="preserve"><value>{0}: no encontrado.</value></data>
+  <data name="Con_KeinPapierkorb" xml:space="preserve"><value>{0}: en unidades de red y extraíbles no hay papelera. Use /permanent para eliminar definitivamente.</value></data>
+  <data name="Con_Abgebrochen" xml:space="preserve"><value>Cancelado: no se ha eliminado nada.</value></data>
+  <data name="Con_Gespeichert" xml:space="preserve"><value>Lista guardada: {0}</value></data>
+  <data name="Con_AusfuehrenMit" xml:space="preserve"><value>Ejecutar con: {0}</value></data>
+  <data name="Con_NichtSpeichern" xml:space="preserve"><value>No se puede guardar la lista: {0}</value></data>
+  <data name="Con_Hilfe" xml:space="preserve"><value>Ayuda:  {0}.exe /?</value></data>
+  <data name="Con_Eingetragen" xml:space="preserve"><value>Añadido: «{0}» en el menú contextual del Explorador.</value></data>
+  <data name="Con_Win11" xml:space="preserve"><value>Windows 11: en «Mostrar más opciones» (Mayús+F10).</value></data>
+  <data name="Con_BrauchtJa" xml:space="preserve"><value>Para eliminar definitivamente sin consola se necesita /yes.</value></data>
+  <data name="Con_Endgueltig" xml:space="preserve"><value>Eliminar definitivamente:</value></data>
+  <data name="Con_EndgueltigMehrere" xml:space="preserve"><value>Eliminar definitivamente ({0} elementos):</value></data>
+  <data name="Con_Frage" xml:space="preserve"><value>Esta acción no se puede deshacer. ¿Continuar? (s/n) </value></data>
+  <data name="Con_Ja" xml:space="preserve"><value>s|si|sí</value></data>
+  <data name="Con_VorgabeZeile" xml:space="preserve"><value>Lista: {0} ({1})</value></data>
+  <data name="Con_WeitereFehler" xml:space="preserve"><value>... y {0} más, véase el registro.</value></data>
+  <data name="Con_Protokoll" xml:space="preserve"><value>Registro: {0}</value></data>
+  <data name="Con_Papierkorb" xml:space="preserve"><value>Papelera: {0} de {1} - {2}</value></data>
+  <data name="Con_Fortschritt" xml:space="preserve"><value>{0} archivos, {1} carpetas eliminados ({2}), {3} errores - {4}</value></data>
+  <data name="Cli_Hilfe" xml:space="preserve"><value>Uso:
+  HS-fDel.exe &lt;ruta&gt; [&lt;ruta&gt; ...] [opciones]
+  HS-fDel.exe &lt;lista.fdel&gt; [&lt;ruta&gt; ...] [opciones]
+  HS-fDel.exe /contextmenu:on | /contextmenu:off
+
+  &lt;ruta&gt;              archivo o carpeta (con su contenido); se admiten varias.
+                      Comodines * y ? en la última parte (p. ej. C:\Temp\*.tmp).
+  &lt;lista.fdel&gt;        lista guardada (rutas y opciones, creada en HS-FastDelete
+                      o con /save), para eliminaciones repetidas o programadas.
+                      Las rutas de una lista que no existan se omiten
+                      (sin error). Los modificadores prevalecen sobre la lista.
+
+Opciones:
+  /recycle            mover a la papelera (predeterminado).
+  /permanent          eliminar definitivamente; es la única opción en unidades
+                      de red y extraíbles.
+  /yes                sin confirmación (para scripts).
+  /parallel:&lt;n&gt;       número de hilos, 1-64 (predeterminado: automático).
+  /readonly           eliminar también los archivos de solo lectura. Sin este
+                      modificador se conservan y figuran en el registro.
+  /retry:&lt;n&gt;          hasta n pasadas adicionales tras errores, hasta que no
+                      quede ninguno (0-100, predeterminado 0).
+  /silent             sin indicador de progreso, solo el resultado.
+  /save:&lt;lista.fdel&gt;  guardar rutas y opciones como lista, sin eliminar.
+  /nolog              no escribir registro (predeterminado: registro en
+                      %LOCALAPPDATA%\HubeSoft\HS-FastDelete\Protokolle).
+  /contextmenu:on     añadir "Eliminar con HS-FastDelete" al menú contextual
+  /contextmenu:off    del Explorador, o quitarlo (usuario actual).
+  /lang:de|en|es|fr   idioma de los mensajes (predeterminado: el elegido en el
+                      programa o, si no, el de Windows).
+  /?                  esta ayuda.
+
+Los modificadores pueden empezar por / o -. Ponga entre "..." las rutas con espacios.
+Los modificadores en alemán de versiones anteriores (/endgueltig, /ja ...) siguen valiendo.
+Los vínculos (junctions, enlaces simbólicos) solo se eliminan como vínculo; su
+destino no se toca. No se eliminan unidades ni carpetas del sistema.
+
+Códigos de salida: 0 = sin errores, 1 = con errores, 2 = cancelado (Ctrl+C o No),
+                   3 = llamada, ruta o modo no válidos.
+
+Ejemplos:
+  HS-fDel.exe "D:\Proyectos\viejo"                    (a la papelera)
+  HS-fDel.exe D:\Build\obj D:\Build\bin /permanent /yes
+  HS-fDel.exe \\nas\datos\temp /permanent
+  HS-fDel.exe D:\Build\obj D:\Temp\*.tmp /permanent /save:D:\Limpieza.fdel
+  HS-fDel.exe D:\Limpieza.fdel /yes /silent    (p. ej. en el Programador de tareas)
+</value></data>
+</root>

@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
+using static HubeSoft.FastDelete.Texte;
+
 namespace HubeSoft.FastDelete
 {
     /// <summary>
@@ -23,7 +25,7 @@ namespace HubeSoft.FastDelete
     public sealed class DeleteJob
     {
         public const string Extension = ".fdel";
-        public const string FileFilter = "HS-FastDelete-Vorgaben (*.fdel)|*.fdel|Alle Dateien (*.*)|*.*";
+        public static string FileFilter => T("Vorgabe_Filter");
 
         public List<string> Paths { get; } = new List<string>();
         public DeleteMode Mode { get; set; } = DeleteMode.Papierkorb;
@@ -75,9 +77,9 @@ namespace HubeSoft.FastDelete
         public void Save(string file)
         {
             var sb = new StringBuilder();
-            sb.Append("# HS-FastDelete-Vorgabe – je Zeile ein Pfad (Platzhalter * und ? im letzten Teil erlaubt)\r\n");
-            sb.Append("# Ausführen: HS-fDel.exe \"").Append(Path.GetFileName(file)).Append("\" /yes   oder   HS-FastDelete.exe \"")
-              .Append(Path.GetFileName(file)).Append("\" /auto\r\n");
+            // Kommentarzeilen: ohne „=“, sonst würden sie als Schlüssel gelesen
+            sb.Append("# ").Append(T("Vorgabe_Kopf1")).Append("\r\n");
+            sb.Append("# ").Append(F("Vorgabe_Kopf2", Path.GetFileName(file)).Replace('=', '-')).Append("\r\n");
             sb.Append("#Loeschart = ").Append(Mode == DeleteMode.Endgueltig ? "Endgueltig" : "Papierkorb").Append("\r\n");
             sb.Append("#Parallel = ").Append(Parallel).Append("\r\n");
             sb.Append("#Schliessen = ").Append(CloseAfter ? 1 : 0).Append("\r\n");
