@@ -23,4 +23,9 @@ public static class Msaa {
     return res; } }
 "@
 $p = Get-Process -Id $ProcessId
+# Direkt nach dem Start gibt es noch kein Hauptfenster. Mit Handle 0 würde EnumChildWindows alle Fenster
+# des Desktops durchsuchen und an einem nicht reagierenden hängen bleiben.
+$bis = (Get-Date).AddSeconds(10)
+while ($p.MainWindowHandle -eq [IntPtr]::Zero -and -not $p.HasExited -and (Get-Date) -lt $bis) { Start-Sleep -Milliseconds 200; $p.Refresh() }
+if ($p.MainWindowHandle -eq [IntPtr]::Zero) { throw "Prozess $ProcessId ($($p.ProcessName)) hat kein sichtbares Hauptfenster." }
 [Msaa]::Dump($p.MainWindowHandle) | Where-Object { $_ -match $Filter }
