@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SignPath artifact configuration "programm": own program files of HS-FastDelete.
+     The artifact is the folder dist\HS-FastDelete as uploaded by .github/workflows/release.yml. -->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="HS-FastDelete" product-version="${version}">
+      <include path="HS-FastDelete.exe" />
+      <include path="HS-fDel.exe" />
+      <include path="HSFastDelete.Core.dll" />
+      <include path="**/*.resources.dll" max-matches="unbounded" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

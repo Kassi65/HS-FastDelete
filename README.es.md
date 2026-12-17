@@ -144,6 +144,17 @@ Se necesita un [SDK de .NET](https://dotnet.microsoft.com/download) actual y, pa
 powershell -File tools\Benchmark.ps1          # medición propia frente al Explorador
 ```
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Kassi65](https://github.com/Kassi65)
+- Approvers: [Kassi65](https://github.com/Kassi65)
+
+Los archivos del programa y la instalación se compilan desde este repositorio con GitHub Actions ([release.yml](.github/workflows/release.yml)) y se firman a través de SignPath; cada firma se aprueba manualmente.
+
+Privacidad: el programa no transmite ninguna información a otros sistemas de la red, salvo que lo solicite expresamente el usuario o la persona que lo instala o maneja. (Original: «This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.»)
+
 ## Licencia
 
 HS-FastDelete se publica bajo la [licencia MIT](LICENSE.txt) – © 2026 [HubeSoft](https://hubesoft.de).
