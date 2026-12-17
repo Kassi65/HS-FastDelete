@@ -7,7 +7,10 @@
 #>
 param(
     [string]$Text = 'D',                                   # 1–2 Zeichen
-    [string]$Ziel = (Join-Path $PSScriptRoot '..\src\HSFastDelete\app.ico')
+    [string]$Ziel = (Join-Path $PSScriptRoot '..\src\HSFastDelete\app.ico'),
+    # Projekt-Logo mit demselben Motiv (PNG, z. B. für SourceForge)
+    [string]$Logo = (Join-Path $PSScriptRoot '..\docs\logo-512.png'),
+    [int]$LogoGroesse = 512
 )
 Add-Type -AssemblyName System.Drawing
 $groessen = 16, 24, 32, 48, 64, 128, 256
@@ -29,7 +32,7 @@ function New-RundRechteck([float]$x, [float]$y, [float]$b, [float]$h, [float]$r)
     $p
 }
 
-$pngs = foreach ($s in $groessen) {
+function New-SymbolPng([int]$s) {
     $bmp = New-Object System.Drawing.Bitmap($s, $s)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = 'AntiAlias'
@@ -85,6 +88,8 @@ $pngs = foreach ($s in $groessen) {
     , $ms.ToArray()
 }
 
+$pngs = foreach ($s in $groessen) { , (New-SymbolPng $s) }
+
 # ICO-Datei zusammensetzen: Header, Verzeichnis, PNG-Daten
 $out = New-Object System.IO.MemoryStream
 $w = New-Object System.IO.BinaryWriter($out)
@@ -103,3 +108,7 @@ $w.Flush()
 $pfad = [System.IO.Path]::GetFullPath($Ziel)
 [System.IO.File]::WriteAllBytes($pfad, $out.ToArray())
 Write-Host "Symbol geschrieben: $pfad"
+
+$logoPfad = [System.IO.Path]::GetFullPath($Logo)
+[System.IO.File]::WriteAllBytes($logoPfad, (New-SymbolPng $LogoGroesse))
+Write-Host "Logo geschrieben: $logoPfad"
